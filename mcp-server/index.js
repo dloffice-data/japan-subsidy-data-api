@@ -72,7 +72,7 @@ server.tool(
 
 server.tool(
   "get_subsidy",
-  "Get one subsidy program by id (from search_subsidies results). Includes verified detail, has_expert_review / expert_note_count, and objective risk_flags (pre_start_prohibited, first_come_first_served, requires_business_plan; null = not stated in the source).",
+  "Get one subsidy program by id (from search_subsidies results). Includes verified detail, has_expert_review / expert_note_count, and objective risk_flags (pre_start_status: prohibited/conditional/allowed/unknown with pre_start_evidence, first_come_first_served, requires_business_plan; unknown/null = not stated in the source, never 'no restriction').",
   { id: z.string().describe("Program id, e.g. 'discovery:6506:11d1044570535888'") },
   async ({ id }) => textResult(await api(`/v1/subsidies/${encodeURIComponent(id)}`))
 );

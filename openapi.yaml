@@ -2,23 +2,61 @@ openapi: 3.0.3
 info:
   title: Japan Subsidy Data API
   version: 1.0.0-beta
-  description: 'Read-only factual data API for Japanese national and municipal government subsidies. All records originate from official government publications and include source URLs and verification
-    metadata. Disclaimer: Always verify application eligibility, deadlines, and terms directly on the official URL before applying; this API provides factual catalog data only and does not provide application
-    eligibility judgments or advisory services. Access: subscribe on RapidAPI and call with your X-RapidAPI-Key, or use an issued Bearer token. Terms of use: data obtained through this API may be used within
-    your own applications and services; redistribution, resale, or republication of the dataset itself, in whole or in substantial part, is prohibited. Records include has_expert_review / expert_note_count
-    metadata indicating whether separate expert review notes exist for a program; the notes themselves are not part of this API and are provided on a custom basis for businesses and professionals. Records
-    also include subsidy_rate_text (the subsidy rate exactly as stated in the official source, e.g. ''1/2'' or ''定額''; null when the source states no rate) and, on the detail endpoint, risk_flags with objective
-    source-derived flags. Coverage metrics are reported in two layers: fill_rates_open (currently-open programs, the headline layer) and fill_rates (all programs). This dataset is mechanically extracted
-    and structured from publicly available primary sources; the original source of each record is attributed to its organizer and official_url. risk_flags are reference indicators automatically extracted
-    from official guideline texts; always confirm start-of-work eligibility and all requirements in the latest official guidelines at official_url before acting. This service does not provide application
-    document preparation, drafting, correction, or filing agency services, including services reserved under Japan''s Certified Administrative Procedures Legal Specialist Act and Certified Social Insurance
-    and Labor Consultant Act (the latter covering employment-related grants and subsidies, which are likewise outside the scope of support). Removal requests: rights holders and issuing municipalities may
-    at any time request exclusion of a program or cessation of collection. Contact dL-office at takk@muse.ai and the relevant data will be promptly excluded, in principle within 3 business days. The changes
-    feed (/v1/grants/changes) requires a PRO plan or above.
+  description: 'Read-only factual data API for Japanese national and municipal government
+    subsidies. All records originate from official government publications and include
+    source URLs and verification metadata. Disclaimer: Always verify application eligibility,
+    deadlines, and terms directly on the official URL before applying; this API provides
+    factual catalog data only and does not provide application eligibility judgments
+    or advisory services. Access: subscribe on RapidAPI and call with your X-RapidAPI-Key,
+    or use an issued Bearer token. Terms of use: data obtained through this API may
+    be used within your own applications and services; redistribution, resale, or
+    republication of the dataset itself, in whole or in substantial part, is prohibited.
+    Records include has_expert_review / expert_note_count metadata indicating whether
+    separate expert review notes exist for a program. Only the count is returned;
+    the notes themselves are never returned by this API and are provided on a custom
+    basis for businesses and professionals. Records also include subsidy_rate_text
+    (the subsidy rate exactly as stated in the official source, e.g. ''1/2'' or ''定額'';
+    null when the source states no rate) and, on the detail endpoint, risk_flags with
+    objective source-derived flags. risk_flags.pre_start_status is a four-valued indicator
+    of whether work may start before the grant decision: ''prohibited'' (starting
+    or contracting before the decision is excluded in principle), ''conditional''
+    (excluded in principle, but a prior filing such as a pre-start notification, once
+    accepted, makes pre-decision costs eligible), ''allowed'' (post-application schemes
+    where starting first is the premise, stated explicitly in the source), or ''unknown''
+    (not stated or not classifiable). pre_start_evidence quotes the source passage
+    behind the status. IMPORTANT: ''unknown'' and null flag values mean unverified
+    or not stated in the source. Never interpret them as ''no restriction'' or ''permitted'';
+    always confirm at official_url. Every record carries verification_status (''verified''
+    = detail checked against the primary source and passed review; ''catalog_only''
+    = basic catalog data only) and a verification block with verified_at (the date
+    the detail was checked against the primary source; always null for catalog-only
+    records) and status_checked_at (the date the catalog pipeline last checked the
+    record''s URL liveness and status). For production and AI-agent use, prefer records
+    with status ''open'' and verification_status ''verified''. Coverage metrics are
+    reported in two layers: fill_rates_open (currently-open programs, the headline
+    layer) and fill_rates (all programs). This dataset is mechanically extracted and
+    structured from publicly available primary sources; the original source of each
+    record is attributed to its organizer and official_url. risk_flags are reference
+    indicators automatically extracted from official guideline texts; always confirm
+    start-of-work eligibility and all requirements in the latest official guidelines
+    at official_url before acting. This service does not provide application document
+    preparation, drafting, correction, or filing agency services, including services
+    reserved under Japan''s Certified Administrative Procedures Legal Specialist Act
+    and Certified Social Insurance and Labor Consultant Act (the latter covering employment-related
+    grants and subsidies, which are likewise outside the scope of support). Removal
+    requests: rights holders and issuing municipalities may at any time request exclusion
+    of a program or cessation of collection. Contact dL-office at takk@muse.ai and
+    the relevant data will be promptly excluded, in principle within 3 business days.
+    The changes feed (/v1/grants/changes) requires a PRO plan or above.
 
 
-    日本国内の国・自治体が公募する補助金・助成金の事実データを収録した読み取り専用APIです。情報源は各案件の公式URLであり、申請可否や最新条件は必ず公式情報でご確認ください。本APIは事実データの提供のみを行い、申請可否の判断・助言は行いません。本データは公開されている一次情報を機械的に抽出・構造化（加工）したものであり、原出典は各レコードの organizer（実施機関）および official_url
-    に帰属します。risk_flags は公募要領テキストからの自動抽出による参考指標です。着工可否・要件の最終確認は、必ず official_url の最新の公式要領で行ってください。本サービスは、申請書類の作成・添削・提出代行（行政書士法および社会保険労務士法に基づく業務を含みます。雇用関係の助成金に関する支援も対象外です）を行いません。掲載除外・収集停止のご依頼：権利者様・実施自治体様は、いつでも掲載の除外または収集の停止をご依頼いただけます。dL-office
+    日本国内の国・自治体が公募する補助金・助成金の事実データを収録した読み取り専用APIです。情報源は各案件の公式URLであり、申請可否や最新条件は必ず公式情報でご確認ください。本APIは事実データの提供のみを行い、申請可否の判断・助言は行いません。本データは公開されている一次情報を機械的に抽出・構造化（加工）したものであり、原出典は各レコードの
+    organizer（実施機関）および official_url に帰属します。risk_flags は公募要領テキストからの自動抽出による参考指標です。着工可否・要件の最終確認は、必ず
+    official_url の最新の公式要領で行ってください。risk_flags.pre_start_status は交付決定前の着手可否を4値で示します：prohibited（原則対象外）／conditional（原則対象外だが事前着手届出等の受理で例外可）／allowed（事後申請型など着工が前提と出典に明記）／unknown（未確認・出典に明記なし）。pre_start_evidence
+    は判定根拠となった出典の抜粋です。unknown および null は「未確認または出典に明記がない」ことを意味し、「制限なし」「着手可」と解釈してはなりません。必ず
+    official_url で確認してください。全レコードに verification_status（verified＝詳細を一次情報と照合し検収を通過／catalog_only＝基本情報のみ）と、verification
+    内に verified_at（詳細を照合した日。未照合は必ず null）と status_checked_at（URL死活とステータスを巡回確認した日）が付きます。本番・AIエージェント用途には、status
+    が open かつ verification_status が verified のレコードの利用を推奨します。本サービスは、申請書類の作成・添削・提出代行（行政書士法および社会保険労務士法に基づく業務を含みます。雇用関係の助成金に関する支援も対象外です）を行いません。掲載除外・収集停止のご依頼：権利者様・実施自治体様は、いつでも掲載の除外または収集の停止をご依頼いただけます。dL-office
     窓口（takk@muse.ai）へご連絡いただければ、速やかに（原則3営業日以内）除外対応いたします。'
 paths:
   /:
@@ -129,7 +167,8 @@ paths:
           description: Rate limited / レート制限超過
   /v1/grants/changes:
     get:
-      summary: 'Changes feed (PRO plan and above): programs added, removed, or changed between daily snapshots / 差分フィード（PRO以上）'
+      summary: 'Changes feed (PRO plan and above): programs added, removed, or changed
+        between daily snapshots / 差分フィード（PRO以上）'
       parameters:
       - name: since
         in: query
@@ -137,7 +176,8 @@ paths:
         schema:
           type: string
           format: date
-        description: Baseline date (YYYY-MM-DD); the latest snapshot on or before this date is used / 基準日
+        description: Baseline date (YYYY-MM-DD); the latest snapshot on or before
+          this date is used / 基準日
       - name: until
         in: query
         required: false
@@ -156,7 +196,8 @@ paths:
           description: Rate limited / レート制限超過
   /v1/coverage:
     get:
-      summary: 'Catalog coverage and freshness metrics, layered: fill_rates_open (open programs, headline) and fill_rates (all programs) / カタログ収録状況・充足率（公募中が主表示）'
+      summary: 'Catalog coverage and freshness metrics, layered: fill_rates_open (open
+        programs, headline) and fill_rates (all programs) / カタログ収録状況・充足率（公募中が主表示）'
       responses:
         '200':
           description: Coverage summary JSON / 収録サマリー

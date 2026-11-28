@@ -41,25 +41,25 @@
 
 ```json
 {
-  "id": "discovery:1770:3a45877637d050df",
-  "title": "包装資材等転換支援補助金",
-  "organizer": "旭川市（産業振興課）",
-  "area": { "prefecture_code": "01", "municipality_code": "01204", "area_text": "旭川市（市内）" },
-  "max_amount_yen": 1500000,
-  "subsidy_rate_text": "補助対象経費の4分の3以内",
+  "id": "discovery:6506:11d1044570535888",
+  "title": "伊万里市中小企業DX・GX(デジタル・グリーントランスフォーメーション)支援事業費補助金",
+  "organizer": "伊万里市（総合政策部 企業誘致・商工振興課）",
+  "area": { "prefecture_code": "41", "municipality_code": "41205", "area_text": "伊万里市（市内に店舗・事業所）" },
+  "max_amount_yen": 500000,
+  "subsidy_rate_text": "補助対象経費の3分の2以内",
   "deadline": { "date": "2026-11-30", "status_label": "公募中" },
   "status": "open",
   "verification_status": "verified",
   "has_expert_review": true,
   "expert_note_count": 1,
   "provenance": {
-    "official_url": "https://www.city.asahikawa.hokkaido.jp/500/542/54501/545/d084416.html",
+    "official_url": "https://www.city.imari.lg.jp/26288.htm",
     "source_type": "municipal_scrape"
   },
   "risk_flags": {
-    "pre_start_status": "conditional",
-    "pre_start_evidence": "補助対象期間（令和8年4月1日から12月31日まで）内であれば、既に発注、契約、納品又は支払を行っている経費も確認書類の提出により対象となる旨の記載あり（事前着手届出の記載はなし）",
-    "first_come_first_served": true,
+    "pre_start_status": "allowed",
+    "pre_start_evidence": "交付決定前の着手・支払も対象（令和8年4月1日から令和9年1月31日までに契約・発注・支払が完了した経費を対象とする）。",
+    "first_come_first_served": null,
     "requires_business_plan": true
   }
 }

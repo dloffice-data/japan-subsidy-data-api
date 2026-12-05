@@ -2,7 +2,7 @@
 
 # Japan Subsidy Data API
 
-**10,800+ Japanese national & municipal subsidy programs — 1,300 currently open — updated daily.**
+**11,600+ Japanese national & municipal subsidy programs — 1,310 currently open — updated daily.**
 
 Subsidy information in Japan is scattered across the national government (including jGrants) and more than 1,700 municipalities, published as web pages and PDF guideline documents in no common format. This API collects it daily from official sources and normalizes it into one schema with JIS region codes, so you can search programs and pull daily changes instead of scraping hundreds of official sites yourself.
 
@@ -22,18 +22,26 @@ Subsidy information in Japan is scattered across the national government (includ
 |---|---|---|
 | GET | `/v1/subsidies` | Search & filter programs |
 | GET | `/v1/subsidies/{id}` | Program detail |
+| GET | `/v1/companies/{corporate_number}` | Company lookup by corporate number: basic info, past subsidy awards, certifications (via gBizINFO) |
+| GET | `/v1/changes` | Change feed: 8 event types (added / removed / deadline_changed / status_changed / content_changed / verified_updated / source_changed / source_link_dead), cursor pagination |
+| GET | `/v1/grants/changes` | Legacy daily diff feed: added / removed / changed (PRO plan) |
+| GET | `/v1/programs` | Program groups with next-round outlook — official notices and pattern-based estimates, kept strictly separate |
+| GET | `/v1/programs/{group_key}` | Program group detail, incl. the pre-application preparation checklist |
 | GET | `/v1/coverage` | Catalog coverage & fill rates |
-| GET | `/v1/grants/changes` | Daily diff feed: added / removed / changed (PRO plan) |
 | GET | `/v1/openapi.json` | This API's OpenAPI spec |
 
 ### Search filters
 
-`q` (keyword), `status` (`open` / `upcoming` / `closed`), `prefecture_code` (JIS X 0401, e.g. `13` = Tokyo), `municipality_code`, `min_amount`, `deadline_from`, `deadline_to`, `has_verified_detail`, `updated_since`, `limit` (max 20), `page`.
+`q` (keyword), `status` (`open` / `upcoming` / `closed`), `prefecture_code` (JIS X 0401, e.g. `13` = Tokyo), `municipality_code`, `min_amount`, `deadline_from`, `deadline_to`, `has_verified_detail`, `applicant` (applicant-type codes, OR), `expense` (expense-category codes, OR), `employees`, `capital_yen`, `without_condition` (exclusion-condition codes, OR), `updated_since`, `limit` (max 20), `page`.
+
+**Default return scope:** search and detail responses cover only the current verified layer by default — programs whose detail has been verified against the primary source and whose application round has not ended, and program groups (`/v1/programs`) that reached Stage 2. Pass `scope=all` (or `include_recheck=true`) to widen to the full catalog; records outside the layer otherwise return 404 (`out_of_default_scope`) on detail endpoints. The owner token class is exempt.
 
 ### Detail extras
 
-- `has_expert_review` / `expert_note_count` — whether separate practical review notes exist for the program, and how many. **Only the count is returned; the notes themselves are never returned by this API** (they are available on a custom basis — see Terms).
+- `expert_notes` — practical review notes (what makes an application fail, procedures to complete before applying, common document defects), released in stages. Currently released (stage 2): exclusion conditions, pre-application procedures and document defects; rejection patterns are not yet released. Each released note carries its source URL and last-verified date. For programs whose application round is still current, only the count is returned (`has_expert_review` / `expert_note_count`). On the free BASIC plan and trial tokens the notes are summary-only (type and summary; `detail_level: "summary"`); the full structured detail is returned on paid plans and direct trusted token classes.
+- `negative_conditions` — structured exclusion conditions (9 codes, e.g. deemed large company, tax delinquency, duplicate subsidies) with the source wording as evidence. `null` means "not stated in the source", never "no restriction". Fields that could not be confirmed are listed in `unverified_fields` with machine-readable reasons.
 - `risk_flags` — objective, source-derived flags: `pre_start_status` (four-valued: `prohibited` / `conditional` = a prior filing such as a pre-start notification can make pre-decision work eligible / `allowed` / `unknown`) with `pre_start_evidence` quoting the source passage, `first_come_first_served`, `requires_business_plan`. `unknown` / `null` means the source does not state it — never guessed, and never to be read as "no restriction".
+- `region_profile` — population, population projection to 2050, and industry structure for the program's target area (built from e-Stat 2020 Census / 2021 Economic Census and IPSS regional population projections; sources and the e-Stat credit line are in `region_profile.sources`). **Available on all plans, including the free BASIC plan.**
 
 ## Example response
 
@@ -64,6 +72,164 @@ Subsidy information in Japan is scattered across the national government (includ
   }
 }
 ```
+
+## Demo: an AI agent using this API
+
+A worked example captured from the production API on 2026-12-02 (walkthrough in Japanese; every value below is a real response).
+
+> これは 2026-12-02 に本番API（https://subsidy-api.dl-office.workers.dev）を実際に叩いて得た応答をもとに構成した実演です。制度名・金額・締切・件数はすべて実応答の値で、JSON は表示用に抜粋・整形しています（全文の取得結果は作成元の証跡ファイルに保存）。
+> 実演は REST API で行いました。MCP ツール（`search_subsidies`／`get_subsidy`）は同じエンドポイントに対応します（MCP パッケージは公開準備中）。
+
+## シナリオ
+
+ユーザー（AIエージェントへの依頼）:
+
+> 長野県茅野市で、製造業の中小企業が今使える補助金を教えて。対象外になる条件と、申請の前にやっておくべき手続きもあわせて知りたい。
+
+---
+
+## Step 1: 検索 — 「製造 × 中小企業 × 公募中 × 照合済み詳細あり」
+
+```
+GET /v1/subsidies?status=open&has_verified_detail=true&applicant=sme&q=製造&limit=5
+```
+
+応答（抜粋）:
+
+```json
+{
+"total": 23,
+"count": 5,
+"subsidies": [
+{ "id": "jgrants:195:226a60ace5274b92",
+"title": "令和8年度排出削減が困難な産業におけるエネルギー・製造プロセス転換支援事業(事業I/鉄鋼)",
+"subsidy_rate_text": "原則1/3以内", "deadline": { "date": "2026-12-11", "status_label": "公募中"}},
+{ "id": "jgrants:70:c625eda9fd20aafb",
+"title": "製造業等労務環境改善・競争力強化促進補助金",
+"organizer": "茅野市（産業経済部 商工課 工業・産業振興係）",
+"max_amount_yen": 550000, "deadline": { "date": "2027-02-28", "status_label": "公募中"}},
+{ "id": "jgrants:219:eb85387988af1605",
+"title": "GX地域共創補助金2026", "max_amount_yen": 25000000000,
+"subsidy_rate_text": "最大1/2（大企業の場合は最大1/3）", "deadline": { "date": "2026-12-14", "status_label": "公募中"}}
+]
+}
+```
+
+エージェントの読み：全国対象の大型制度が並ぶ中で、依頼の地域（茅野市）に一致する市制度が1件ヒット。次にその詳細を引く。
+
+## Step 2: 詳細 — 対象外条件は「根拠つき」で返る
+
+```
+GET /v1/subsidies/jgrants:70:c625eda9fd20aafb
+```
+
+応答（抜粋）:
+
+```json
+{
+"title": "製造業等労務環境改善・競争力強化促進補助金",
+"max_amount_yen": 550000,
+"deadline": { "date": "2027-02-28", "status_label": "公募中"},
+"verification_status": "verified",
+"negative_conditions": {
+"conditions": ["deemed_large_company"],
+"status": "structured",
+"evidence": { "deemed_large_company": "みなし大企業"}
+},
+"verified_detail": {
+"target_text": "300名以下",
+"deep": { "items": [
+{ "label": "対象者", "value": "市内に主たる事業所を有する中小企業者；製造業、情報サービス業、一部の専門・技術サービス業（製造業に関するデザイン業、機械設計業）；みなし大企業は除く"},
+{ "label": "対象外条件", "value": "みなし大企業；リースの利用；過去に本補助金を受けた設備等の取り換え"}
+]}
+},
+"region_profile": {
+"name": "長野県茅野市", "jis_code": "20214",
+"population": { "total": 56400, "census_year": 2020},
+"real_estate_market": { "latest_quarter": { "quarter": "2026Q2", "transaction_count": 17, "median_unit_price_yen": 15833}}
+},
+"related_cases": { "cases": [
+{ "title": "株式会社エスケー精工", "prefecture": "長野県", "industry": "製造業",
+"summary": "地元採用を中心に行い、若者や子育て世代の女性、高齢者、障がい者など、労働意欲のある幅広い人材を育成。…設備投資の補助金獲得などに際しては外部機関の支援を積極的に活用。…"}
+]}
+}
+```
+
+エージェントの読み：
+- 対象外条件はコード（`deemed_large_company`）だけでなく、**原典の文言（evidence）つき**で返る。「みなし大企業は除く」「リース利用は対象外」「過去に受けた設備の取り換えは対象外」まで詳細側で確認できる。
+- 地域プロフィール（人口 56,400人＝2020年国勢調査、不動産取引の中央値単価など）と、同じ長野県・製造業の活用事例（ミラサポplus 由来）まで1回の呼び出しで揃う。
+
+## Step 3: 事前着手の可否 — 「発注してからでは遅い」制度を機械可読に
+
+同じ検索結果にあった大型制度で、着手タイミングの制約を確認する。
+
+```
+GET /v1/subsidies/jgrants:219:eb85387988af1605 （GX地域共創補助金2026）
+```
+
+応答（抜粋）:
+
+```json
+{
+"title": "GX地域共創補助金2026",
+"max_amount_yen": 25000000000,
+"deadline": { "date": "2026-12-14", "status_label": "公募中"},
+"risk_flags": {
+"pre_start_status": "prohibited",
+"pre_start_evidence": "原則として交付決定後に事業開始（契約・発注）が可能となり、交付決定日より前に発注、購入、契約等を実施した経費は原則補助対象とならない。"
+},
+"negative_conditions": { "conditions": ["other"], "evidence": { "other": "代理申請不可"}}
+}
+```
+
+エージェントの読み：`pre_start_status` は4値（prohibited／conditional／allowed／unknown）で返り、判定の根拠文がそのまま付く。「交付決定前の発注は対象外」が、要領を読まなくても機械的に判定できる。unknown の場合は「未確認」であって「制限なし」ではない、という扱いが API の仕様として明記されている。
+
+## Step 4: 知見（expert_notes）— 終了した公募回からは「落ちる条件」と「事前手続き」が返る
+
+```
+GET /v1/subsidies/discovery:141:80698291d3810fcc （ものづくり・商業・サービス生産性向上促進補助金、公募終了回）
+```
+
+応答（抜粋）:
+
+```json
+{
+"title": "ものづくり・商業・サービス生産性向上促進補助金",
+"status": "closed",
+"expert_notes": {
+"release_stage": 1,
+"total_count": 40,
+"released_count": 5,
+"notes": [
+{ "type": "exclusion_condition",
+"summary": "単なる設備導入・既存プロセスの改善だけの事業は適格性で対象外。事業を「革新的な新製品・新サービスの開発」として定義し直し、新規性と未普及性を計画の冒頭で示す。…",
+"source_url": "https://portal.monodukuri-hojo.jp/denshi.html", "last_verified_at": "2026-11-25"},
+{ "type": "pre_procedure",
+"summary": "GビズIDプライムは公募の逆算の最前段に置く（オンライン最短即日／郵送は最大1か月）。申請準備の最初にGビズIDプライムの取得状況を確認し、未取得ならマイナンバーカードによるオンライン申請で即日〜数日で済ませる。…",
+"source_url": "https://www.digital.go.jp/policies/base_registry/corporate", "last_verified_at": "2026-11-25"}
+]
+}
+}
+```
+
+エージェントの読み：知見は段階開放されており、第1段では**終了済み公募回**の「対象外条件」と「事前手続き」が本体ごと返る（この制度では知見40件中5件）。出典URLと最終確認日が各ノートに付く。現行回の知見はまだ返らない（件数のみ）。
+
+---
+
+## エージェントの最終回答（この実演での生成例）
+
+> 茅野市で製造業の中小企業が今使える制度として、市の「製造業等労務環境改善・競争力強化促進補助金」があります（上限55万円、締切2027-02-28、公募中・原典照合済み）。
+> 注意点は3つです。①みなし大企業は対象外です。②リース利用と、過去にこの補助金を受けた設備の取り換えは対象外条件に明記されています。③対象は「市内に主たる事業所を有する中小企業者」で、従業員数の目安は300名以下です。
+> あわせて、全国対象のGX地域共創補助金2026（上限250億円、締切2026-12-14）も候補ですが、こちらは**交付決定前の発注・契約は原則対象外**と明記されているため、発注タイミングの調整が必要です。
+> 申請準備の進め方としては、ものづくり補助金の終了回に付いた知見が参考になります。「GビズIDプライムは公募の逆算の最前段に置く（郵送は最大1か月）」といった事前手続きの知見が、出典つきで返ってきます。
+
+## この実演で使った実数値（2026-12-02 時点）
+
+- 検索 `q=製造, applicant=sme, status=open, has_verified_detail=true` の総件数：**23件**
+- 茅野市の制度：上限 **550,000円**、締切 **2027-02-28**
+- 茅野市プロフィール：人口 **56,400人**（2020年国勢調査）、不動産取引 2026Q2 は **17件**・中央値単価 **15,833円**
+- GX地域共創補助金2026：上限 **25,000,000,000円**、補助率「最大1/2（大企業の場合は最大1/3）」、締切 **2026-12-14**
+- ものづくり補助金の知見：総数 **40件**、第1段で開放 **5件**（対象外条件2件・事前手続き3件）
 
 ## Quickstart
 
@@ -97,7 +263,7 @@ A thin MCP (Model Context Protocol) server wraps this API so AI agents can searc
 }
 ```
 
-Tools: `search_subsidies`, `get_subsidy`, `get_coverage`, `get_changes`. Source: [mcp-server/](./mcp-server/).
+Tools: `search_subsidies`, `get_subsidy`, `get_company`, `get_coverage`, `get_changes` (backed by the `/v1/changes` feed). Source: [mcp-server/](./mcp-server/).
 
 Once connected, you can ask things like:
 

@@ -12,9 +12,25 @@ info:
     be used within your own applications and services; redistribution, resale, or
     republication of the dataset itself, in whole or in substantial part, is prohibited.
     Records include has_expert_review / expert_note_count metadata indicating whether
-    separate expert review notes exist for a program. Only the count is returned;
-    the notes themselves are never returned by this API and are provided on a custom
-    basis for businesses and professionals. Records also include subsidy_rate_text
+    expert review notes exist for a program. Detail responses also include
+    expert_notes with the released notes themselves. On paid plans and direct
+    trusted token classes the notes carry the full structured detail (type,
+    summary, source_url, last_verified_at); on the free BASIC plan and trial
+    tokens the notes are summary-only (type and summary, detail_level:
+    ''summary''). The release is
+    staged by note type and round age: stage 2 (current) releases
+    exclusion_condition and pre_procedure notes for all application rounds
+    (ended and current) plus document_defect notes; the final stage will add
+    all remaining types including rejection_pattern.
+    expert_notes.total_count counts every public expert note linked to the record
+    and released_count counts what the current stage returns; expert_notes is null
+    when the record has no public expert notes. Default return scope: unless the
+    caller passes scope=all (or include_recheck=true), search and detail responses
+    cover only the current verified layer — programs whose detail has been verified
+    against the primary source and whose application round has not ended, and
+    program groups that reached Stage 2. Records outside that layer are omitted
+    from lists and return 404 (out_of_default_scope) on detail endpoints; the owner
+    token class is exempt. Records also include subsidy_rate_text
     (the subsidy rate exactly as stated in the official source, e.g. ''1/2'' or ''定額'';
     null when the source states no rate) and, on the detail endpoint, risk_flags with
     objective source-derived flags. risk_flags.pre_start_status is a four-valued indicator
@@ -47,7 +63,26 @@ info:
     requests: rights holders and issuing municipalities may at any time request exclusion
     of a program or cessation of collection. Contact dL-office at takk@muse.ai and
     the relevant data will be promptly excluded, in principle within 3 business days.
-    The changes feed (/v1/grants/changes) requires a PRO plan or above.
+    The changes feed (/v1/grants/changes) requires a PRO plan or above. Detail responses
+    include region_profile (population, population projection to 2050 and industry
+    structure for the program's target area, built from e-Stat and IPSS data). region_profile
+    is available on all plans, including the free BASIC plan. When available,
+    region_profile.statistics_dashboard adds a total-population time series for the
+    same area from the Statistics Dashboard API (総務省統計局, PDL1.0), kept as a
+    separate sub-object with its own sources and credit line (このサービスは、統計ダッシュボードのAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。);
+    its values are never merged into the e-Stat-based fields. When available,
+    region_profile.real_estate_market adds real-estate transaction price aggregates
+    for the same area (transaction counts and median unit prices per square metre
+    for the latest quarter and the last four quarters, by property type), aggregated
+    from the 不動産取引価格情報 of the REINFOLIB API (国土交通省 不動産情報ライブラリ),
+    kept as a separate sub-object with its own sources and the credit line
+    (このサービスは、国土交通省の不動産情報ライブラリのAPI機能を使用していますが、提供情報の最新性、正確性、完全性等が保証されたものではありません);
+    its values are never merged into the e-Stat-based fields. Detail responses may
+    also include related_cases: SME support case studies from Mirasapo-plus
+    (中小企業庁, PDL1.0), pre-matched to the program by the support-program name stated in the case,
+    industry and prefecture, with the source credit (出典：中小企業庁「ミラサポplus」)
+    in the block. related_cases is null when no case was matched; that does not
+    mean no related case exists.
 
 
     日本国内の国・自治体が公募する補助金・助成金の事実データを収録した読み取り専用APIです。情報源は各案件の公式URLであり、申請可否や最新条件は必ず公式情報でご確認ください。本APIは事実データの提供のみを行い、申請可否の判断・助言は行いません。本データは公開されている一次情報を機械的に抽出・構造化（加工）したものであり、原出典は各レコードの
@@ -99,6 +134,21 @@ paths:
         schema:
           type: boolean
         description: Filter by verified_detail tier availability / 公式資料照合済み詳細の有無
+      - name: scope
+        in: query
+        schema:
+          type: string
+          enum:
+          - current
+          - all
+          default: current
+        description: Return scope; 'all' widens beyond the current verified layer / 返却スコープ（既定 current）
+      - name: include_recheck
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: Alias for scope=all / scope=all の別名
       - name: updated_since
         in: query
         schema:
@@ -149,6 +199,18 @@ paths:
   /v1/subsidies/{id}:
     get:
       summary: Get subsidy detail / 補助金詳細の取得
+      description: Detail responses include region_profile (population, population projection
+        to 2050 and industry structure for the program's target area, built from e-Stat
+        and IPSS data). region_profile is available on all plans, including the free
+        BASIC plan. region_profile.statistics_dashboard may add a Statistics Dashboard
+        (総務省統計局) total-population time series for the same area, with its own
+        sources and credit line. region_profile.real_estate_market may add real-estate
+        transaction price aggregates for the same area from the REINFOLIB API
+        (国土交通省 不動産情報ライブラリ), with its own sources and credit line.
+        related_cases may add Mirasapo-plus (中小企業庁)
+        case studies pre-matched to this program (null when none matched). / 詳細応答には
+        region_profile が含まれます。region_profile は全プラン（無料のBASICプランを含む）で利用できます。region_profile.statistics_dashboard
+        には統計ダッシュボードの総人口時系列が、region_profile.real_estate_market には不動産情報ライブラリの不動産取引価格情報から集計した取引件数と㎡単価の中央値が、related_cases にはミラサポplusの活用事例が含まれます。
       parameters:
       - name: id
         in: path
@@ -156,6 +218,21 @@ paths:
         schema:
           type: string
         description: Subsidy ID / 補助金ID
+      - name: scope
+        in: query
+        schema:
+          type: string
+          enum:
+          - current
+          - all
+          default: current
+        description: Return scope; a record outside the current verified layer returns 404 unless scope=all / 返却スコープ（既定 current、層外は404）
+      - name: include_recheck
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: Alias for scope=all / scope=all の別名
       responses:
         '200':
           description: Subsidy record with verified_detail / 補助金詳細
@@ -165,6 +242,42 @@ paths:
           description: Not found / 該当なし
         '429':
           description: Rate limited / レート制限超過
+  /v1/companies/{corporate_number}:
+    get:
+      summary: 'Company lookup by corporate number: basic profile, subsidy adoption
+        records and certifications from gBizINFO (経済産業省) / 法人番号による企業ルックアップ：Gビズインフォの基本情報・補助金採択実績・届出認定情報'
+      description: Returns company information fetched live from the gBizINFO REST
+        API (出典：「Gビズインフォ」（経済産業省）), cached per corporate number
+        for a day. The response carries the basic profile, subsidies (adoption
+        records with amount_yen and government_departments), certifications,
+        links.gbizinfo (the company page on gBizINFO) and the source credit. A
+        section that could not be fetched is null and named in
+        unavailable_sections. Company lookup is available on all plans,
+        including the free BASIC plan. / 法人番号（13桁）をキーに、Gビズインフォの企業情報をライブ取得して返します。
+      parameters:
+      - name: corporate_number
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]{13}$
+        description: 13-digit corporate number (法人番号) / 法人番号（13桁）
+      responses:
+        '200':
+          description: Company profile with subsidy adoption records and certifications
+            / 企業情報（補助金採択実績・届出認定情報を含む）
+        '400':
+          description: corporate_number is not 13 digits / 法人番号が13桁でない
+        '401':
+          description: Unauthorized / 認証エラー
+        '404':
+          description: No gBizINFO record for this corporate number / 該当する法人がない
+        '429':
+          description: Rate limited / レート制限超過
+        '502':
+          description: gBizINFO is unreachable or returned an error / Gビズインフォに到達できない
+        '503':
+          description: Company lookup is not configured / 企業ルックアップ未設定
   /v1/grants/changes:
     get:
       summary: 'Changes feed (PRO plan and above): programs added, removed, or changed

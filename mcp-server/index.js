@@ -61,7 +61,7 @@ function textResult(text) {
   return { content: [{ type: "text", text }] };
 }
 
-const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.1.0" });
+const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.2.0" });
 
 server.tool(
   "search_subsidies",
@@ -124,6 +124,143 @@ server.tool(
   "Catalog coverage: totals by status, field fill rates (two layers: overall and open programs), filter-facet counts, and measured freshness metrics (observed values only, not an SLA).",
   {},
   async () => textResult(await api("/v1/coverage"))
+);
+
+function promptResult(text) {
+  return { messages: [{ role: "user", content: { type: "text", text } }] };
+}
+
+server.prompt(
+  "find_subsidies_guide",
+  "Workflow guide: how to find the right Japanese subsidy programs with this server's tools, from a broad first pass to a verified shortlist.",
+  () =>
+    promptResult(`# Finding Japanese subsidy programs — workflow
+
+Follow this order. Do not recommend a program to the user before step 4.
+
+## 1. Get the landscape first
+Call get_coverage once to learn the catalog's shape: totals by status, field fill rates and freshness metrics. This tells you how much weight search results can bear.
+
+## 2. Search broad, then narrow
+Start with search_subsidies using a keyword (q) or status="open" only. Then narrow with:
+- prefecture_code / municipality_code for the applicant's region
+- min_amount and deadline_from / deadline_to for scale and timing
+- has_verified_detail=true when only source-verified programs are acceptable
+
+## 3. Use eligibility facets when the applicant profile is known
+- applicant / expense: comma-separated codes (OR) listed in the search_subsidies description
+- employees / capital_yen: the applicant's headcount and capital
+- without_condition: disqualifier codes the applicant must not trip
+Facets are structured from verified source text. A record without structured facets never matches a facet filter, so if a facet search returns suspiciously little, retry without facets and check candidates individually in step 4.
+
+## 4. Verify every candidate with get_subsidy
+Before presenting a program, open its detail and check:
+- deadline and status (do not rely on the search snippet alone)
+- negative_conditions — structured disqualifiers with evidence
+- risk_flags — especially pre_start_status (whether work may start before the grant decision)
+- expert_notes — released expert knowledge, when present
+
+## 5. Scope rules
+The default return scope is the current verified layer only: programs whose detail is verified against the primary source and whose round has not ended. If a program the user names is missing, retry with include_recheck=true and clearly tell the user which results sit outside the verified layer.
+
+## 6. Wording rules
+- A field that is null or "unknown" means the source does not state it. Never present it as "no restriction" or "not required".
+- Always name the official source as the final authority and advise confirming the current requirements there before applying.`)
+);
+
+server.prompt(
+  "application_preparation_checklist",
+  "Build a pre-application preparation checklist for one subsidy program from its verified detail: deadlines, disqualifiers, the pre-start rule, document-defect notes and timing.",
+  {
+    program_id: z.string().describe("Program id from search_subsidies results, e.g. 'discovery:6506:11d1044570535888'"),
+  },
+  ({ program_id }) =>
+    promptResult(`# Preparation checklist for program ${program_id}
+
+Call get_subsidy with id "${program_id}" (add include_recheck=true if it returns out_of_default_scope) and build the checklist only from what the detail actually contains. Group the output as [Before you start] / [Documents] / [Timing] / [Confirm at the official source].
+
+## Before you start
+- negative_conditions: list each structured disqualifier as a yes/no self-check the applicant must pass. Where the value is null, the conditions are unknown — put those under [Confirm at the official source], never under "clear".
+- risk_flags.pre_start_status: if "prohibited", warn prominently that expenses incurred before the grant decision are not eligible. If "conditional", quote pre_start_evidence and turn its conditions into checklist items. If "unknown", flag it for confirmation.
+
+## Documents
+- From expert_notes, use the released notes on pre-application procedures and document defects to list concrete preparation steps and the document mistakes that most often cause rejection or non-acceptance.
+- Rejection patterns are not released at the current release stage. Do not invent them; if expert_notes has nothing on documents, say so.
+
+## Timing
+- Work backwards from the program's deadline: document gathering, internal approvals, business-plan drafting (risk_flags.requires_business_plan), submission.
+- If risk_flags.first_come_first_served is true, advise being ready to submit at the opening of the round, not near the deadline.
+- If the program belongs to a recurring round, note that preparing for the next round is usually worth more than rushing the current one.
+
+## Confirm at the official source
+- Every item whose underlying field was null/unknown, plus the final application requirements, goes here with the program's official URL.`)
+);
+
+server.prompt(
+  "data_terms_notice",
+  "Terms for using this data: official-source precedence, redistribution limits and plan rate limits.",
+  () =>
+    promptResult(`# Terms for the Japan Subsidy Data API data
+
+## Official source prevails
+Program data is compiled from official sources and verified against them, but the official source is the final authority. Before acting on any program, confirm the current requirements, amounts and deadlines on the program's official page.
+
+## Redistribution
+Do not redistribute the data as a dataset, and do not use it to build a competing subsidy database. Full terms: https://subsidy-public.dl-office.workers.dev/terms
+
+## Plan limits (enforced by the API — plan your calls)
+- Daily request caps by class: public 200, trial 100 (1,000/month), paid_pro 300, paid_ultra 1,000, standard 1,000 (20,000/month), partner 5,000 (100,000/month).
+- List paging on non-bulk classes: up to page 5 unfiltered, page 10 with at least one filter; page size is fixed at 20.
+- Detail lookups are metered by unique program id per day: public 30, trial 30, paid_pro 80, paid_ultra 200.
+- A burst of 50 distinct detail ids within 10 minutes returns HTTP 429 and blocks detail access for 1 hour. Batch politely, and use get_changes to follow updates instead of re-fetching details you already hold.`)
+);
+
+server.resource(
+  "usage-guidelines",
+  "subsidy-data://guidelines",
+  {
+    description:
+      "Usage guidelines for the Japan Subsidy Data API MCP server: tool map, recommended workflow, scope semantics, plan limits and troubleshooting.",
+    mimeType: "text/markdown",
+  },
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "text/markdown",
+        text: `# Japan Subsidy Data API — MCP usage guidelines
+
+## Tool map
+- search_subsidies — search national & municipal programs; rich filters plus eligibility facets structured from verified source text.
+- get_subsidy — one program's verified detail: verified fields, facets with evidence, negative_conditions, risk_flags, expert_notes, region_profile, related_cases.
+- get_company — company profile, past subsidy awards and certifications by 13-digit corporate number (gBizINFO).
+- get_changes — catalog change feed (added / removed / deadline_changed / status_changed / content_changed / verified_updated / source_changed / source_link_dead).
+- get_coverage — catalog totals by status, field fill rates and measured freshness metrics.
+
+## Recommended workflow
+1. get_coverage for the landscape.
+2. search_subsidies broad, then narrow (region, amount, deadline, facets).
+3. get_subsidy on every candidate before recommending it.
+4. get_changes with the next_since cursor to stay current instead of re-scanning.
+
+## Scope semantics
+Default scope is the current verified layer (detail verified against the primary source, round not ended). include_recheck=true widens to the full catalog; results then include records pending re-verification. The owner token class is exempt.
+
+## Plan limits
+Daily caps: public 200 / trial 100 (1,000 per month) / paid_pro 300 / paid_ultra 1,000 / standard 1,000 (20,000 per month) / partner 5,000 (100,000 per month). Unique detail ids per day: public 30 / trial 30 / paid_pro 80 / paid_ultra 200. Fifty distinct detail ids within 10 minutes triggers HTTP 429 and a 1-hour detail block.
+
+## Troubleshooting
+- 0 search results → loosen or drop facet filters (unstructured records never match them), widen the deadline range, or retry with include_recheck=true.
+- get_subsidy returns 404 out_of_default_scope → the program is outside the verified layer; retry with include_recheck=true and disclose that to the user.
+- HTTP 400 → an unknown filter code or invalid number; the valid codes are listed in the search_subsidies description.
+- HTTP 429 → daily cap reached or the detail-burst rule; wait, and prefer get_changes over repeated detail fetches.
+- A null field means "not stated in the source", never "no restriction".
+
+## Terms
+The official source prevails over this data. Redistribution and competing-database construction are prohibited: https://subsidy-public.dl-office.workers.dev/terms`,
+      },
+    ],
+  })
 );
 
 await server.connect(new StdioServerTransport());

@@ -2,7 +2,7 @@
 
 # Japan Subsidy Data API
 
-**11,600+ Japanese national & municipal subsidy programs — 1,310 currently open — updated daily.**
+**14,000+ Japanese national & municipal subsidy programs — 2,300+ currently open — updated daily.**
 
 Subsidy information in Japan is scattered across the national government (including jGrants) and more than 1,700 municipalities, published as web pages and PDF guideline documents in no common format. This API collects it daily from official sources and normalizes it into one schema with JIS region codes, so you can search programs and pull daily changes instead of scraping hundreds of official sites yourself.
 

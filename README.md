@@ -303,6 +303,15 @@ Once connected, you can ask things like:
 | PRO | $9 / month | 3,000 / month, incl. the changes feed |
 | ULTRA | $29 / month | 20,000 / month |
 
+Failed requests (errors) and zero-result responses are not counted
+against your quota.
+
+Free tiers, by purpose: the keyless remote-MCP preview is for
+connection checks and basic search (reduced fields, daily cap). The
+free BASIC plan is for evaluating the full API on real cases
+(100 requests/month). Paid plans unlock the changes feed, full expert
+notes, and higher volume.
+
 ## Terms
 
 Using the data inside your own applications, internal systems, and AI agents — including searching, displaying it to your users, and temporary caching for those purposes — is welcome. Reselling or redistributing the dataset itself, in whole or in substantial part, is not permitted. Per-program practical guidance and application kits are available on a custom basis for businesses and professionals (contact via the RapidAPI listing page).

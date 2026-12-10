@@ -1,1 +1,45 @@
-{"$schema":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json","description":"Search 14,000+ verified Japanese subsidy programs — official-source checked, updated daily.","name":"io.github.dloffice-data/japan-subsidy-mcp-server","packages":[{"environmentVariables":[{"description":"Your RapidAPI key, obtained by subscribing to the Japan Subsidy Data API on RapidAPI (free BASIC plan available).","isRequired":true,"isSecret":true,"name":"RAPIDAPI_KEY"}],"identifier":"japan-subsidy-mcp-server","registryType":"npm","transport":{"type":"stdio"},"version":"1.2.1"}],"repository":{"source":"github","subfolder":"mcp-server","url":"https://github.com/dloffice-data/japan-subsidy-data-api"},"title":"Japan Subsidy Data API","version":"1.2.1"}
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "description": "Search 14,000+ verified Japanese subsidy programs via remote MCP or npm — updated daily.",
+  "name": "io.github.dloffice-data/japan-subsidy-mcp-server",
+  "packages": [
+    {
+      "environmentVariables": [
+        {
+          "description": "Your RapidAPI key, obtained by subscribing to the Japan Subsidy Data API on RapidAPI (free BASIC plan available).",
+          "isRequired": true,
+          "isSecret": true,
+          "name": "RAPIDAPI_KEY"
+        }
+      ],
+      "identifier": "japan-subsidy-mcp-server",
+      "registryType": "npm",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "1.2.2"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "subfolder": "mcp-server",
+    "url": "https://github.com/dloffice-data/japan-subsidy-data-api"
+  },
+  "title": "Japan Subsidy Data API",
+  "version": "1.2.2",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://subsidy-api.dl-office.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. Send 'Bearer <API token>' for full access to all tools (detail, expert notes, changes). Without a token, only a limited preview is available (basic search and coverage counts).",
+          "isRequired": false,
+          "isSecret": true,
+          "placeholder": "Bearer <API token>"
+        }
+      ]
+    }
+  ]
+}

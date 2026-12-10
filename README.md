@@ -268,6 +268,14 @@ Remote tools: `search_subsidies`, `get_subsidy`, `get_company`,
 `get_document_digest`, `read_document_content`, plus 3 prompts and a
 guidelines resource.
 
+**Microsoft Copilot Studio (Custom MCP)** — in your agent, open
+Tools → Add a tool → Model Context Protocol, and set Server URL to
+`https://subsidy-api.dl-office.workers.dev/mcp` (streamable HTTP).
+For authentication, choose API key, type Header, header name
+`Authorization`, value `Bearer <API token>`. Without a token, a
+keyless preview (basic search and coverage counts, 20 requests/day)
+is available for connection checks.
+
 **Local npm package** — a thin stdio wrapper around the same API. Pass
 either a RapidAPI key (`RAPIDAPI_KEY`) or a direct API token
 (`SUBSIDY_API_TOKEN`) via environment variable — nothing is hardcoded.

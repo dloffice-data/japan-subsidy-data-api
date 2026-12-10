@@ -253,6 +253,8 @@ claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.work
 
 遠隔ツール：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`、`list_subsidy_documents`、`get_document_digest`、`read_document_content` の8件＋プロンプト3件＋ガイドラインリソース。
 
+**Microsoft Copilot Studio（Custom MCP）** — エージェントの Tools → Add a tool → Model Context Protocol で、Server URL に `https://subsidy-api.dl-office.workers.dev/mcp`（streamable HTTP）を設定します。認証は API key、Type は Header、ヘッダー名 `Authorization`、値 `Bearer <API token>` です。トークンなしでも、接続確認用のキーなしプレビュー（基本検索とカバレッジ件数、日次20回）が使えます。
+
 **ローカルnpmパッケージ** — 同じAPIへの薄いstdioラッパーです。RapidAPIキー（`RAPIDAPI_KEY`）か直接APIトークン（`SUBSIDY_API_TOKEN`）のどちらかを環境変数で渡します。コードには埋め込みません。
 
 ```json

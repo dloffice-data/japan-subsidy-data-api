@@ -1,15 +1,21 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "Search 14,000+ verified Japanese subsidy programs via remote MCP or npm — updated daily.",
+  "description": "Search 14,000+ verified Japanese subsidy programs via remote MCP or npm \u2014 updated daily.",
   "name": "io.github.dloffice-data/japan-subsidy-mcp-server",
   "packages": [
     {
       "environmentVariables": [
         {
-          "description": "Your RapidAPI key, obtained by subscribing to the Japan Subsidy Data API on RapidAPI (free BASIC plan available).",
-          "isRequired": true,
+          "description": "RapidAPI key (subscribe to the Japan Subsidy Data API on RapidAPI; free BASIC plan available). Set either this or SUBSIDY_API_TOKEN.",
+          "isRequired": false,
           "isSecret": true,
           "name": "RAPIDAPI_KEY"
+        },
+        {
+          "description": "Direct API Bearer token for https://subsidy-api.dl-office.workers.dev. Set either this or RAPIDAPI_KEY.",
+          "isRequired": false,
+          "isSecret": true,
+          "name": "SUBSIDY_API_TOKEN"
         }
       ],
       "identifier": "japan-subsidy-mcp-server",
@@ -17,7 +23,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "1.2.2"
+      "version": "1.2.3"
     }
   ],
   "repository": {
@@ -26,7 +32,7 @@
     "url": "https://github.com/dloffice-data/japan-subsidy-data-api"
   },
   "title": "Japan Subsidy Data API",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "remotes": [
     {
       "type": "streamable-http",
@@ -39,6 +45,16 @@
           "isSecret": true,
           "placeholder": "Bearer <API token>"
         }
+      ]
+    }
+  ],
+  "websiteUrl": "https://subsidy-public.dl-office.workers.dev",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/dloffice-data/japan-subsidy-data-api/main/icons/logo.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
       ]
     }
   ]

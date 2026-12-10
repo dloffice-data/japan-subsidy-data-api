@@ -74,7 +74,7 @@
 ## 実演：AIエージェントがこのAPIを引く流れ
 
 > これは 2026-12-02 に本番API（https://subsidy-api.dl-office.workers.dev）を実際に叩いて得た応答をもとに構成した実演です。制度名・金額・締切・件数はすべて実応答の値で、JSON は表示用に抜粋・整形しています（全文の取得結果は作成元の証跡ファイルに保存）。
-> 実演は REST API で行いました。MCP ツール（`search_subsidies`／`get_subsidy`）は同じエンドポイントに対応します（MCP パッケージは公開準備中）。
+> 実演は REST API で行いました。MCP ツール（`search_subsidies`／`get_subsidy`）は同じエンドポイントに対応します（MCPサーバーは公開済み。後述の「MCPサーバー」節を参照）。
 
 ## シナリオ
 
@@ -243,7 +243,17 @@ curl -s "https://japan-subsidy-data-api.p.rapidapi.com/v1/subsidies?status=open&
 
 ## MCPサーバー
 
-AIエージェントから直接検索できるよう、薄いMCP（Model Context Protocol）サーバーを用意しています。RapidAPIキーは環境変数で渡し、コードには埋め込みません。
+AIエージェントから直接検索できるよう、読み取り専用のMCP（Model Context Protocol）サーバーを2形態で用意しています。
+
+**遠隔MCP（キーなしで試せる）** — ホスト型のstreamable-HTTPエンドポイントです。トークンなしでは限定プレビュー（基本検索とカバレッジ件数）、`Authorization: Bearer <API token>` を送ると詳細・知見・差分フィード・公募文書の要点まで全ツールが使えます。
+
+```bash
+claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
+```
+
+遠隔ツール：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`、`list_subsidy_documents`、`get_document_digest`、`read_document_content` の8件＋プロンプト3件＋ガイドラインリソース。
+
+**ローカルnpmパッケージ** — 同じAPIへの薄いstdioラッパーです。RapidAPIキー（`RAPIDAPI_KEY`）か直接APIトークン（`SUBSIDY_API_TOKEN`）のどちらかを環境変数で渡します。コードには埋め込みません。
 
 ```json
 {
@@ -257,7 +267,7 @@ AIエージェントから直接検索できるよう、薄いMCP（Model Contex
 }
 ```
 
-ツール：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`（新フィード `/v1/changes` 対応）。ソース：[mcp-server/](./mcp-server/)。
+ローカルツール：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`（差分フィード `/v1/changes` 対応）の5件＋プロンプト3件＋ガイドラインリソース。ソース：[mcp-server/](./mcp-server/)。サンドボックス実行用の `Dockerfile` も同梱しています。
 
 接続後は、たとえば次のように聞けます：
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Japan Subsidy Data API">
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="#111827"/>
+  <rect x="30" y="28" width="52" height="8" rx="4" fill="#f9fafb"/>
+  <rect x="30" y="46" width="40" height="8" rx="4" fill="#9ca3af"/>
+  <rect x="30" y="64" width="46" height="8" rx="4" fill="#9ca3af"/>
+  <circle cx="82" cy="84" r="20" fill="none" stroke="#38bdf8" stroke-width="9"/>
+  <line x1="97" y1="99" x2="112" y2="114" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+</svg>

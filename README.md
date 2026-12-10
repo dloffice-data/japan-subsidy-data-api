@@ -2,6 +2,8 @@
 
 # Japan Subsidy Data API
 
+[![Canopii Trust Score](https://index.canopii.dev/api/badge/io.github.dloffice-data/japan-subsidy-mcp-server)](https://index.canopii.dev/server/io.github.dloffice-data/japan-subsidy-mcp-server)
+
 **14,000+ Japanese national & municipal subsidy programs — 2,300+ currently open — updated daily.**
 
 Subsidy information in Japan is scattered across the national government (including jGrants) and more than 1,700 municipalities, published as web pages and PDF guideline documents in no common format. This API collects it daily from official sources and normalizes it into one schema with JIS region codes, so you can search programs and pull daily changes instead of scraping hundreds of official sites yourself.
@@ -249,7 +251,26 @@ Real responses captured from the production API: [samples/search.json](./samples
 
 ## MCP server
 
-A thin MCP (Model Context Protocol) server wraps this API so AI agents can search Japanese subsidies directly. The RapidAPI key is passed via environment variable — nothing is hardcoded.
+Two ways to connect an AI agent, both read-only:
+
+**Remote MCP (no key needed to try)** — a hosted streamable-HTTP endpoint.
+Without a token it serves a limited preview (basic search and coverage
+counts); send `Authorization: Bearer <API token>` for full access to all
+tools, including detail, expert notes, the changes feed and official
+document digests.
+
+```bash
+claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
+```
+
+Remote tools: `search_subsidies`, `get_subsidy`, `get_company`,
+`get_coverage`, `get_changes`, `list_subsidy_documents`,
+`get_document_digest`, `read_document_content`, plus 3 prompts and a
+guidelines resource.
+
+**Local npm package** — a thin stdio wrapper around the same API. Pass
+either a RapidAPI key (`RAPIDAPI_KEY`) or a direct API token
+(`SUBSIDY_API_TOKEN`) via environment variable — nothing is hardcoded.
 
 ```json
 {
@@ -263,7 +284,10 @@ A thin MCP (Model Context Protocol) server wraps this API so AI agents can searc
 }
 ```
 
-Tools: `search_subsidies`, `get_subsidy`, `get_company`, `get_coverage`, `get_changes` (backed by the `/v1/changes` feed). Source: [mcp-server/](./mcp-server/).
+Local tools: `search_subsidies`, `get_subsidy`, `get_company`,
+`get_coverage`, `get_changes` (backed by the `/v1/changes` feed), plus
+3 prompts and a guidelines resource. Source: [mcp-server/](./mcp-server/).
+A `Dockerfile` is included for sandboxed runs.
 
 Once connected, you can ask things like:
 

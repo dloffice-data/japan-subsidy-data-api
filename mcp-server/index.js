@@ -10,6 +10,11 @@
  *     the direct API base URL. SUBSIDY_API_TOKEN takes precedence when both
  *     are set.
  *
+ * A hosted remote endpoint is also available at
+ * https://subsidy-api.dl-office.workers.dev/mcp (streamable HTTP). Without
+ * a token it serves a limited preview (basic search and coverage counts);
+ * send 'Authorization: Bearer <API token>' for full access.
+ *
  * Example MCP client config:
  *   {
  *     "mcpServers": {
@@ -44,6 +49,23 @@ if (DIRECT_TOKEN) {
   process.exit(1);
 }
 
+// SSRF guard: the API base is operator-configured (env), never tool-supplied,
+// but refuse non-HTTPS and private/loopback/link-local destinations so a
+// misconfigured base cannot pivot into internal networks or metadata services.
+function assertSafeBase(base) {
+  const u = new URL(base);
+  if (u.protocol !== "https:") throw new Error(`API base must be HTTPS: ${base}`);
+  const host = u.hostname.toLowerCase();
+  const privateHost =
+    host === "localhost" || host.endsWith(".local") || host.endsWith(".internal") ||
+    /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) || /^169\.254\./.test(host) ||
+    host === "::1" || host.startsWith("fe80:") || (host.includes(":") && (host.startsWith("fc") || host.startsWith("fd")));
+  if (privateHost) throw new Error(`API base host is not allowed: ${host}`);
+  return u.origin + u.pathname.replace(/\/+$/, "");
+}
+BASE = assertSafeBase(BASE);
+
 async function api(path, params = {}) {
   const url = new URL(BASE + path);
   for (const [k, v] of Object.entries(params)) {
@@ -61,7 +83,9 @@ function textResult(text) {
   return { content: [{ type: "text", text }] };
 }
 
-const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.2.0" });
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+
+const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.2.3" });
 
 server.tool(
   "search_subsidies",
@@ -85,6 +109,7 @@ server.tool(
     limit: z.number().int().min(1).max(20).optional(),
     page: z.number().int().min(1).optional(),
   },
+  READ_ONLY,
   async (args) => textResult(await api("/v1/subsidies", args))
 );
 
@@ -95,6 +120,7 @@ server.tool(
     id: z.string().describe("Program id, e.g. 'discovery:6506:11d1044570535888'"),
     include_recheck: z.boolean().optional().describe("Fetch even when the program is outside the default verified-layer scope (default false)"),
   },
+  READ_ONLY,
   async ({ id, include_recheck }) =>
     textResult(await api(`/v1/subsidies/${encodeURIComponent(id)}`, { include_recheck }))
 );
@@ -103,6 +129,7 @@ server.tool(
   "get_company",
   "Look up a Japanese company by its 13-digit corporate number （法人番号） via gBizINFO (METI). Returns basic profile (name, address, representative, capital, employees, founding year, industries, business summary), past government subsidy awards (title, amount, decision date, granting ministry), and certifications. Available on all plans. A 13-digit number is required (other lengths return 400); an unknown number returns 404. Company-name search is not supported — the corporate number is the key.",
   { corporate_number: z.string().describe("13-digit corporate number （法人番号）, e.g. '4000012090001'") },
+  READ_ONLY,
   async ({ corporate_number }) => textResult(await api(`/v1/companies/${encodeURIComponent(corporate_number)}`))
 );
 
@@ -116,13 +143,18 @@ server.tool(
     limit: z.number().int().min(1).max(20).optional(),
     page: z.number().int().min(1).optional(),
   },
+  READ_ONLY,
   async (args) => textResult(await api("/v1/changes", args))
 );
 
-server.tool(
+server.registerTool(
   "get_coverage",
-  "Catalog coverage: totals by status, field fill rates (two layers: overall and open programs), filter-facet counts, and measured freshness metrics (observed values only, not an SLA).",
-  {},
+  {
+    description:
+      "Catalog coverage: totals by status, field fill rates (two layers: overall and open programs), filter-facet counts, and measured freshness metrics (observed values only, not an SLA).",
+    inputSchema: z.object({}).strict(),
+    annotations: READ_ONLY,
+  },
   async () => textResult(await api("/v1/coverage"))
 );
 

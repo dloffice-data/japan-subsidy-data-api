@@ -34,7 +34,8 @@
     "url": "git+https://github.com/dloffice-data/japan-subsidy-data-api.git"
   },
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node smoke-test.mjs"
   },
   "type": "module",
   "version": "1.2.3",

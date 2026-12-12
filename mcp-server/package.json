@@ -4,7 +4,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.22.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "description": "MCP server for Japan Subsidy Data API — 14,000+ verified Japanese subsidies plus pre-call intelligence for 517 program groups (next-round timing, selection, preparation), via RapidAPI or direct token.",
   "engines": {

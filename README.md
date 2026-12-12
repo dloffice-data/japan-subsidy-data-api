@@ -4,12 +4,12 @@
 
 [![Canopii Trust Score](https://index.canopii.dev/api/badge/io.github.dloffice-data/japan-subsidy-mcp-server)](https://index.canopii.dev/server/io.github.dloffice-data/japan-subsidy-mcp-server)
 
-**14,000+ Japanese national & municipal subsidy programs — 2,300+ currently open — updated daily.**
+**14,000+ Japanese national & municipal subsidy programs (14,243 catalogued, 2,260 open as of 2026-12-12) — updated daily.**
 
 Subsidy information in Japan is scattered across the national government (including jGrants) and more than 1,700 municipalities, published as web pages and PDF guideline documents in no common format. This API collects it daily from official sources and normalizes it into one schema with JIS region codes, so you can search programs and pull daily changes instead of scraping hundreds of official sites yourself.
 
 - **Start free (BASIC, 100 requests/month, no card or email):** https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme — instant token issuance
-- **Pre-call intelligence:** 517 recurring program groups tracked, 322 with full Stage 2 coverage (typical call timing, selection method, preparation items); remote MCP exposes all 10 tools
+- **Pre-call intelligence:** 516 recurring program groups tracked, 323 with full Stage 2 coverage (organizer, typical call timing, selection method, preparation items; parent groups excluded to avoid double counting), next-round outlook computable for 185 groups (5 official notices, 86 pattern estimates, 94 rolling); remote MCP exposes all 10 tools
 - **Also on RapidAPI:** https://rapidapi.com/dloffice-data/api/japan-subsidy-data-api
 - **OpenAPI spec:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **Real response samples:** [samples/](./samples/)

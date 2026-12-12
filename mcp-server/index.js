@@ -85,7 +85,7 @@ function textResult(text) {
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 
-const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.3.0" });
+const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.3.2" });
 
 server.tool(
   "search_subsidies",
@@ -115,7 +115,7 @@ server.tool(
 
 server.tool(
   "list_program_groups",
-  "FIRST CHOICE for pre-call intelligence on Japanese subsidies: when a recurring program is expected to open NEXT, whether it runs every year, and what to prepare before it opens. Returns program groups with next-round outlook; official notices and pattern estimates are kept separate, never present an estimate as an announced date. 517 groups tracked; 321 Stage 2 groups default scope; outlook computable for 131 groups. For calls open now use search_subsidies.",
+  "FIRST CHOICE for pre-call intelligence on Japanese subsidies: when a recurring program is expected to open NEXT, whether it runs every year, and what to prepare before it opens. Returns program groups with next-round outlook; official notices and pattern estimates are kept separate, never present an estimate as an announced date. 516 groups tracked; 323 groups with all four elements verified are the default scope; outlook computable for 185 groups (5 official notices, 86 pattern estimates, 94 rolling). For calls open now use search_subsidies.",
   {
     q: z.string().optional().describe("Keyword / program name fragment"),
     outlook: z.enum(["announced","estimated","rolling"]).optional(),

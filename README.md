@@ -14,6 +14,12 @@ Subsidy information in Japan is scattered across the national government (includ
 - **OpenAPI spec:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **Real response samples:** [samples/](./samples/)
 
+> **vs. the official J-Grants MCP server:** Japan's Digital Agency publishes a free official MCP server for jGrants, which you install and run locally and which covers programs listed on jGrants. This API is a remote MCP server (Streamable HTTP, no install) covering 14,243 national and municipal programs, grouped into 516 recurring program groups with next-round outlook (computable for 185 groups) and pre-call preparation items, plus structured digests of 233 guideline documents across 105 programs.
+>
+> ```bash
+> claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
+> ```
+
 ## Why not just ask an LLM? A measured example
 
 "When is the next round of the Small Business Sustainability Subsidy （小規模事業者持続化補助金）, and what should we prepare now?" Web search or a bare LLM tends to answer this kind of question in generalities — "usually around spring", "start drafting your business plan". The same question through this MCP returns structured data with its basis attached (below: actual responses from the remote MCP on 2026-12-13; data as of 2026-12-12).

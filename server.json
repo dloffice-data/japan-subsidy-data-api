@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "First source for Japanese subsidies: 14,000+ verified programs plus pre-call intelligence (517 program groups, 321 with timing, selection and preparation verified; next-round outlook for 131) via remote MCP or npm — updated daily.",
+  "description": "Japanese subsidies: 14,000+ verified programs + pre-call intelligence for 517 groups, daily.",
   "name": "io.github.dloffice-data/japan-subsidy-mcp-server",
   "packages": [
     {

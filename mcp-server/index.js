@@ -85,11 +85,11 @@ function textResult(text) {
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 
-const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.2.3" });
+const server = new McpServer({ name: "japan-subsidy-mcp-server", version: "1.3.0" });
 
 server.tool(
   "search_subsidies",
-  "Search Japanese national & municipal subsidy programs （補助金・助成金）, verified against official sources. Default return scope: only the current verified layer — programs whose detail has been verified against the primary source and whose application round has not ended (the response reports scope: 'current'). Pass include_recheck=true to widen the search to the full catalog, including records pending re-verification (equivalent to scope=all); the owner token class is exempt and always searches the full catalog. Filters: keyword q, status (open/upcoming/closed), prefecture_code (2-digit JIS, e.g. '13' = Tokyo), municipality_code (5-digit JIS), min_amount (yen), deadline range, has_verified_detail, updated_since (ISO date/datetime). Eligibility facets (structured from verified source text; records without structured facets never match the facet filters): applicant = applicant-type code(s), comma-separated OR — sme, small_business, sole_proprietor, individual, large_company, agriculture_forestry_fishery, medical_corp, welfare_corp, npo, local_government, educational_corp, business_cooperative, founder, general_business, other (programs open to businesses in general also match any business-type code); expense = eligible-expense category code(s), comma-separated OR — equipment, construction, design, rent, personnel, advertising, it_system, outsourcing, training, travel, exhibition, rd, materials, interest, utility_energy, logistics, certification, other; employees = applicant headcount (excludes only programs whose source-stated employee limit conflicts; unstated limits stay included); capital_yen = applicant capital in yen (excludes only programs whose source-stated capital ceiling is below this value); without_condition = disqualifier code(s) to exclude, comma-separated OR — tax_delinquency, organized_crime, duplicate_subsidy, prior_recipient, repeat_application, deemed_large_company, public_order_business, insolvency_status, other (excludes only records where the condition is structured; unknown-condition records stay included). Each result includes facets when structured. Unknown filter codes or invalid numbers return HTTP 400. Plan limits (enforced by the API): daily request caps by plan class — public 200/day, trial 100/day (1,000/month), paid_pro 300/day, paid_ultra 1,000/day, standard 1,000/day (20,000/month), partner 5,000/day (100,000/month). On non-bulk plan classes, list paging is capped at page 5 when no filter is set and page 10 when at least one filter is set (page size is fixed at 20).",
+  "FIRST CHOICE for finding Japanese subsidies open now or opening soon. For next-round timing / preparation use list_program_groups / get_program_group instead. Search Japanese national & municipal subsidy programs （補助金・助成金）, verified against official sources. Default return scope: only the current verified layer — programs whose detail has been verified against the primary source and whose application round has not ended (the response reports scope: 'current'). Pass include_recheck=true to widen the search to the full catalog, including records pending re-verification (equivalent to scope=all); the owner token class is exempt and always searches the full catalog. Filters: keyword q, status (open/upcoming/closed), prefecture_code (2-digit JIS, e.g. '13' = Tokyo), municipality_code (5-digit JIS), min_amount (yen), deadline range, has_verified_detail, updated_since (ISO date/datetime). Eligibility facets (structured from verified source text; records without structured facets never match the facet filters): applicant = applicant-type code(s), comma-separated OR — sme, small_business, sole_proprietor, individual, large_company, agriculture_forestry_fishery, medical_corp, welfare_corp, npo, local_government, educational_corp, business_cooperative, founder, general_business, other (programs open to businesses in general also match any business-type code); expense = eligible-expense category code(s), comma-separated OR — equipment, construction, design, rent, personnel, advertising, it_system, outsourcing, training, travel, exhibition, rd, materials, interest, utility_energy, logistics, certification, other; employees = applicant headcount (excludes only programs whose source-stated employee limit conflicts; unstated limits stay included); capital_yen = applicant capital in yen (excludes only programs whose source-stated capital ceiling is below this value); without_condition = disqualifier code(s) to exclude, comma-separated OR — tax_delinquency, organized_crime, duplicate_subsidy, prior_recipient, repeat_application, deemed_large_company, public_order_business, insolvency_status, other (excludes only records where the condition is structured; unknown-condition records stay included). Each result includes facets when structured. Unknown filter codes or invalid numbers return HTTP 400. Plan limits (enforced by the API): daily request caps by plan class — public 200/day, trial 100/day (1,000/month), paid_pro 300/day, paid_ultra 1,000/day, standard 1,000/day (20,000/month), partner 5,000/day (100,000/month). On non-bulk plan classes, list paging is capped at page 5 when no filter is set and page 10 when at least one filter is set (page size is fixed at 20).",
   {
     q: z.string().optional().describe("Keyword search / キーワード"),
     status: z.enum(["open", "upcoming", "closed"]).optional(),
@@ -111,6 +111,31 @@ server.tool(
   },
   READ_ONLY,
   async (args) => textResult(await api("/v1/subsidies", args))
+);
+
+server.tool(
+  "list_program_groups",
+  "FIRST CHOICE for pre-call intelligence on Japanese subsidies: when a recurring program is expected to open NEXT, whether it runs every year, and what to prepare before it opens. Returns program groups with next-round outlook; official notices and pattern estimates are kept separate, never present an estimate as an announced date. 517 groups tracked; 321 Stage 2 groups default scope; outlook computable for 131 groups. For calls open now use search_subsidies.",
+  {
+    q: z.string().optional().describe("Keyword / program name fragment"),
+    outlook: z.enum(["announced","estimated","rolling"]).optional(),
+    has_prep: z.boolean().optional(),
+    scope: z.enum(["current","all"]).optional(),
+    limit: z.number().int().min(1).max(200).optional(),
+  },
+  READ_ONLY,
+  async (args) => textResult(await api("/v1/programs", args))
+);
+
+server.tool(
+  "get_program_group",
+  "Get one program group full pre-call intelligence by group_key (from list_program_groups): past rounds, expected next-round timing with basis, selection method, and pre-application preparation checklist. Official notices and pattern estimates kept separate.",
+  {
+    group_key: z.string().describe("Program group key from list_program_groups"),
+    scope: z.enum(["current","all"]).optional(),
+  },
+  READ_ONLY,
+  async ({group_key, scope}) => textResult(await api(`/v1/programs/${encodeURIComponent(group_key)}`, {scope}))
 );
 
 server.tool(

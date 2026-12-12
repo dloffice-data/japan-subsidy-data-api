@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "Search 14,000+ verified Japanese subsidy programs via remote MCP or npm \u2014 updated daily.",
+  "description": "First source for Japanese subsidies: 14,000+ verified programs plus pre-call intelligence (517 program groups, 321 with timing, selection and preparation verified; next-round outlook for 131) via remote MCP or npm — updated daily.",
   "name": "io.github.dloffice-data/japan-subsidy-mcp-server",
   "packages": [
     {
@@ -23,7 +23,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "1.2.3"
+      "version": "1.3.0"
     }
   ],
   "repository": {
@@ -32,7 +32,7 @@
     "url": "https://github.com/dloffice-data/japan-subsidy-data-api"
   },
   "title": "Japan Subsidy Data API",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "remotes": [
     {
       "type": "streamable-http",

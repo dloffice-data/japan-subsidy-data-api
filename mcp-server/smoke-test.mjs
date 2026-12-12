@@ -59,7 +59,7 @@ try {
   const tools = (await send("tools/list", {})).result.tools.map((t) => t.name).sort();
   assert(
     JSON.stringify(tools) ===
-      JSON.stringify(["get_changes", "get_company", "get_coverage", "get_subsidy", "search_subsidies"]),
+      JSON.stringify(["get_changes", "get_company", "get_coverage", "get_program_group", "get_subsidy", "list_program_groups", "search_subsidies"]),
     `tools/list = ${tools.join(", ")}`
   );
 

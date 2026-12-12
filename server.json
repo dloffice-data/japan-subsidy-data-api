@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "Japanese subsidies: 14,000+ verified programs + pre-call intelligence for 517 groups, daily.",
+  "description": "Japanese subsidies: 14,000+ verified programs + pre-call intelligence for 517 groups (322 Stage 2), daily. Free BASIC 100/month.",
   "name": "io.github.dloffice-data/japan-subsidy-mcp-server",
   "packages": [
     {
       "environmentVariables": [
         {
-          "description": "RapidAPI key (subscribe to the Japan Subsidy Data API on RapidAPI; free BASIC plan available). Set either this or SUBSIDY_API_TOKEN.",
+          "description": "RapidAPI key (paid plans also on RapidAPI). Set either this or SUBSIDY_API_TOKEN.",
           "isRequired": false,
           "isSecret": true,
           "name": "RAPIDAPI_KEY"
         },
         {
-          "description": "Direct API Bearer token for https://subsidy-api.dl-office.workers.dev. Set either this or RAPIDAPI_KEY.",
+          "description": "Direct API token for https://subsidy-api.dl-office.workers.dev. Free BASIC token (100/month, no card/email) at https://subsidy-api.dl-office.workers.dev/go/free?src=mcp_registry . Set either this or RAPIDAPI_KEY.",
           "isRequired": false,
           "isSecret": true,
           "name": "SUBSIDY_API_TOKEN"
@@ -23,7 +23,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "1.3.0"
+      "version": "1.3.1"
     }
   ],
   "repository": {
@@ -32,7 +32,7 @@
     "url": "https://github.com/dloffice-data/japan-subsidy-data-api"
   },
   "title": "Japan Subsidy Data API",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "remotes": [
     {
       "type": "streamable-http",

@@ -6,7 +6,9 @@
 
 日本の補助金情報は、国（jGrantsを含む）と1,700以上の自治体に分散し、WebページやPDFの公募要領として、共通の形式なく公開されています。本APIは公式情報を毎日収集し、JIS地域コード付きの統一スキーマに正規化します。何百もの公式サイトを自力で巡回しなくても、制度の検索と日次の変更取得ができます。
 
-- **RapidAPIで購読:** https://rapidapi.com/dloffice/api/japan-subsidy-data-api
+- **無料で開始（BASIC・月100回・カード／メール不要）:** https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme_ja（トークン即時発行）
+- **公募前インテリジェンス:** 反復制度517群を追跡し、うち322群はStage 2全要素（時期・選考・事前準備）完備。遠隔MCPは全10ツールを公開
+- **RapidAPI掲載:** https://rapidapi.com/dloffice-data/api/japan-subsidy-data-api
 - **OpenAPI仕様:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **実レスポンスのサンプル:** [samples/](./samples/)
 
@@ -229,15 +231,16 @@ GET /v1/subsidies/discovery:141:80698291d3810fcc （ものづくり・商業・�
 
 ## クイックスタート
 
-RapidAPIで購読（無料のBASICプランあり）し、RapidAPIキーでゲートウェイを呼びます：
+無料BASICトークン（月100回、カード・メール不要）を https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme_ja で即時発行し、APIを直接呼びます：
 
 ```bash
-export RAPIDAPI_KEY="your-rapidapi-key"
+export SUBSIDY_API_TOKEN="your-api-token"
 
-curl -s "https://japan-subsidy-data-api.p.rapidapi.com/v1/subsidies?status=open&prefecture_code=13&limit=5" \
-  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
-  -H "X-RapidAPI-Host: japan-subsidy-data-api.p.rapidapi.com"
+curl -s "https://subsidy-api.dl-office.workers.dev/v1/subsidies?status=open&prefecture_code=13&limit=5" \
+  -H "Authorization: Bearer $SUBSIDY_API_TOKEN"
 ```
+
+有料プランはRapidAPI経由でも利用できます。無料トークンは差し替えなしで有料クラスへ切り替わります。
 
 コピペ用サンプル：[examples/curl.sh](./examples/curl.sh)・[examples/python.py](./examples/python.py)・[examples/typescript.ts](./examples/typescript.ts)
 
@@ -251,7 +254,7 @@ AIエージェントから直接検索できるよう、読み取り専用のMCP
 claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
 ```
 
-遠隔ツール：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`、`list_subsidy_documents`、`get_document_digest`、`read_document_content` の8件＋プロンプト3件＋ガイドラインリソース。
+遠隔ツール（全10件）：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`、`list_subsidy_documents`、`get_document_digest`、`read_document_content`、`list_program_groups`、`get_program_group`＋プロンプト3件＋ガイドラインリソース。トークンなしでも一覧には全10件が出て、認証必須ツールは得られるものと無料開始案内を返します。
 
 **Microsoft Copilot Studio（Custom MCP）** — エージェントの Tools → Add a tool → Model Context Protocol で、Server URL に `https://subsidy-api.dl-office.workers.dev/mcp`（streamable HTTP）を設定します。認証は API key、Type は Header、ヘッダー名 `Authorization`、値 `Bearer <API token>` です。トークンなしでも、接続確認用のキーなしプレビュー（基本検索とカバレッジ件数、日次20回）が使えます。
 
@@ -263,7 +266,7 @@ claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.work
     "japan-subsidy": {
       "command": "npx",
       "args": ["-y", "japan-subsidy-mcp-server"],
-      "env": { "RAPIDAPI_KEY": "your-rapidapi-key" }
+      "env": { "SUBSIDY_API_TOKEN": "your-api-token" }
     }
   }
 }
@@ -290,7 +293,7 @@ claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.work
 
 ## 利用条件
 
-自社アプリ・社内システム・AIエージェント内での検索・表示利用（そのための一時的なキャッシュを含みます）は問題ありません。データセット自体の転売・再配布は、全部・実質的な一部のいずれも禁止します。制度別の実務知見・申請案内キットが必要な法人・士業様は、RapidAPIの掲載ページからお問い合わせください（カスタム提供）。
+自社アプリ・社内システム・AIエージェント内での検索・表示利用（そのための一時的なキャッシュを含みます）は問題ありません。データセット自体の転売・再配布は、全部・実質的な一部のいずれも禁止します。制度別の実務知見・申請案内キットが必要な法人・士業様は、desirelines.office@gmail.com へお問い合わせください（カスタム提供）。
 
 ## データ品質
 

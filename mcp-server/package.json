@@ -6,7 +6,7 @@
     "@modelcontextprotocol/sdk": "^1.22.0",
     "zod": "^4.6.7"
   },
-  "description": "MCP server for Japan Subsidy Data API — 14,000+ verified Japanese subsidies plus pre-call intelligence for 517 program groups (next-round timing, selection, preparation), via RapidAPI or direct token.",
+  "description": "MCP server for Japan Subsidy Data API — 14,000+ verified Japanese subsidies plus pre-call intelligence for 517 program groups (322 Stage 2; next-round timing, selection, preparation). Free BASIC token (100/month, no card/email): https://subsidy-api.dl-office.workers.dev/go/free?src=npm",
   "engines": {
     "node": ">=18"
   },
@@ -38,7 +38,7 @@
     "test": "node smoke-test.mjs"
   },
   "type": "module",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "homepage": "https://subsidy-public.dl-office.workers.dev",
   "bugs": {
     "url": "https://github.com/dloffice-data/japan-subsidy-data-api/issues"

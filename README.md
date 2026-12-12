@@ -8,7 +8,9 @@
 
 Subsidy information in Japan is scattered across the national government (including jGrants) and more than 1,700 municipalities, published as web pages and PDF guideline documents in no common format. This API collects it daily from official sources and normalizes it into one schema with JIS region codes, so you can search programs and pull daily changes instead of scraping hundreds of official sites yourself.
 
-- **Subscribe on RapidAPI:** https://rapidapi.com/dloffice/api/japan-subsidy-data-api
+- **Start free (BASIC, 100 requests/month, no card or email):** https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme — instant token issuance
+- **Pre-call intelligence:** 517 recurring program groups tracked, 322 with full Stage 2 coverage (typical call timing, selection method, preparation items); remote MCP exposes all 10 tools
+- **Also on RapidAPI:** https://rapidapi.com/dloffice-data/api/japan-subsidy-data-api
 - **OpenAPI spec:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **Real response samples:** [samples/](./samples/)
 
@@ -235,15 +237,18 @@ GET /v1/subsidies/discovery:141:80698291d3810fcc （ものづくり・商業・�
 
 ## Quickstart
 
-Subscribe on RapidAPI (free BASIC plan available), then call the gateway with your RapidAPI key:
+Get a free BASIC token (100 requests/month, no card or email) at
+https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme , then call the API directly:
 
 ```bash
-export RAPIDAPI_KEY="your-rapidapi-key"
+export SUBSIDY_API_TOKEN="your-api-token"
 
-curl -s "https://japan-subsidy-data-api.p.rapidapi.com/v1/subsidies?status=open&prefecture_code=13&limit=5" \
-  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
-  -H "X-RapidAPI-Host: japan-subsidy-data-api.p.rapidapi.com"
+curl -s "https://subsidy-api.dl-office.workers.dev/v1/subsidies?status=open&prefecture_code=13&limit=5" \
+  -H "Authorization: Bearer $SUBSIDY_API_TOKEN"
 ```
+
+Paid plans are also available via RapidAPI; a free token upgrades in
+place to a paid class with no token swap.
 
 More copy-paste examples: [examples/curl.sh](./examples/curl.sh) · [examples/python.py](./examples/python.py) · [examples/typescript.ts](./examples/typescript.ts)
 
@@ -263,10 +268,12 @@ document digests.
 claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
 ```
 
-Remote tools: `search_subsidies`, `get_subsidy`, `get_company`,
+Remote tools (all 10): `search_subsidies`, `get_subsidy`, `get_company`,
 `get_coverage`, `get_changes`, `list_subsidy_documents`,
-`get_document_digest`, `read_document_content`, plus 3 prompts and a
-guidelines resource.
+`get_document_digest`, `read_document_content`, `list_program_groups`,
+`get_program_group`, plus 3 prompts and a guidelines resource. Without a
+token, `tools/list` still shows all 10; locked tools return what they
+provide plus the free-start link.
 
 **Microsoft Copilot Studio (Custom MCP)** — in your agent, open
 Tools → Add a tool → Model Context Protocol, and set Server URL to
@@ -286,7 +293,7 @@ either a RapidAPI key (`RAPIDAPI_KEY`) or a direct API token
     "japan-subsidy": {
       "command": "npx",
       "args": ["-y", "japan-subsidy-mcp-server"],
-      "env": { "RAPIDAPI_KEY": "your-rapidapi-key" }
+      "env": { "SUBSIDY_API_TOKEN": "your-api-token" }
     }
   }
 }
@@ -322,7 +329,7 @@ notes, and higher volume.
 
 ## Terms
 
-Using the data inside your own applications, internal systems, and AI agents — including searching, displaying it to your users, and temporary caching for those purposes — is welcome. Reselling or redistributing the dataset itself, in whole or in substantial part, is not permitted. Per-program practical guidance and application kits are available on a custom basis for businesses and professionals (contact via the RapidAPI listing page).
+Using the data inside your own applications, internal systems, and AI agents — including searching, displaying it to your users, and temporary caching for those purposes — is welcome. Reselling or redistributing the dataset itself, in whole or in substantial part, is not permitted. Per-program practical guidance and application kits are available on a custom basis for businesses and professionals (contact: desirelines.office@gmail.com).
 
 ## Data quality
 
@@ -362,4 +369,4 @@ This dataset is mechanically extracted and structured from publicly available pr
 
 ## License
 
-Sample code and the MCP server in this repository are MIT-licensed. API data is provided under the RapidAPI listing terms above.
+Sample code and the MCP server in this repository are MIT-licensed. API data is provided under the terms above.

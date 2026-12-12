@@ -14,6 +14,20 @@ Subsidy information in Japan is scattered across the national government (includ
 - **OpenAPI spec:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **Real response samples:** [samples/](./samples/)
 
+## Why not just ask an LLM? A measured example
+
+"When is the next round of the Small Business Sustainability Subsidy （小規模事業者持続化補助金）, and what should we prepare now?" Web search or a bare LLM tends to answer this kind of question in generalities — "usually around spring", "start drafting your business plan". The same question through this MCP returns structured data with its basis attached (below: actual responses from the remote MCP on 2026-12-13; data as of 2026-12-12).
+
+| Question | Where generalities stop | What this MCP actually returns |
+|---|---|---|
+| When is the next round? | "Around spring, as usual" | Sustainability Subsidy (general frame): expected **Dec 2026 – Feb 2027**, explicitly labeled `pattern_estimate` with `official_notice: null` — no official announcement yet |
+| Basis for the estimate | Not shown | Computed from the start months of the past **33 rounds** (2020-04 to 2026-11) and a median interval of **2 months** — the basis is part of the response |
+| What to prepare now | "Write a business plan" | Get a G-Biz ID Prime/Member account (takes **several weeks**; provisional accounts not accepted), enter the management and subsidy project plans in the e-application system, request the business support plan (Form 4) from the local chamber of commerce — each with a quote from the official guidelines |
+| When an official notice exists | Blended with estimates | E.g. the Global South co-creation subsidy returns an official start date of **2026-12-14** (with the jGrants source URL) in a separate field from its pattern-estimate range |
+| When the basis is insufficient | A plausible guess | `not_computable` with a reason instead of a guess. E.g. the tourism labor-saving investment subsidy: only 1 confirmed past round, so no estimate |
+
+The same applies to manufacturing capex: for the large-scale growth investment subsidy for labor-saving （省力化等の大規模成長投資補助金）, the response gives the next-round outlook (Oct–Dec 2026, estimate, from 10 past rounds with a 4-month median interval) plus preparation items that cannot wait until the call opens — bank confirmation letters require internal bank approval, so consultation must start 1–2 months before the call; a G-Biz ID Prime by post takes up to a month and late acquisition is never grounds for a deadline extension — each with its source quote.
+
 ## How it works
 
 1. Daily automated collection from jGrants and municipal official websites.

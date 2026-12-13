@@ -2,7 +2,7 @@
 
 # Japan Subsidy Data API
 
-[![Canopii Trust Score](https://index.canopii.dev/api/badge/io.github.dloffice-data/japan-subsidy-mcp-server)](https://index.canopii.dev/server/io.github.dloffice-data/japan-subsidy-mcp-server)
+[![Canopii Trust Score](https://index.canopii.dev/api/badge/io.github.dloffice-data/japan-subsidy-mcp-server)](https://index.canopii.dev/server/io.github.dloffice-data/japan-subsidy-mcp-server) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dloffice-data/japan-subsidy-data-api)
 
 **14,000+ Japanese national & municipal subsidy programs (14,243 catalogued, 2,260 open as of 2026-12-12) — updated daily.**
 

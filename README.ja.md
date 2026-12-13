@@ -2,6 +2,8 @@
 
 # Japan Subsidy Data API（日本の補助金データAPI）
 
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dloffice-data/japan-subsidy-data-api)
+
 **日本の国・自治体補助金14,000件超（2026-12-12時点で収録14,243件・公募中2,260件）／毎日更新。**
 
 日本の補助金情報は、国（jGrantsを含む）と1,700以上の自治体に分散し、WebページやPDFの公募要領として、共通の形式なく公開されています。本APIは公式情報を毎日収集し、JIS地域コード付きの統一スキーマに正規化します。何百もの公式サイトを自力で巡回しなくても、制度の検索と日次の変更取得ができます。

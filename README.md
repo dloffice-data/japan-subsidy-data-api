@@ -4,17 +4,17 @@
 
 [![Canopii Trust Score](https://index.canopii.dev/api/badge/io.github.dloffice-data/japan-subsidy-mcp-server)](https://index.canopii.dev/server/io.github.dloffice-data/japan-subsidy-mcp-server) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dloffice-data/japan-subsidy-data-api)
 
-**14,000+ Japanese national & municipal subsidy programs (14,243 catalogued, 2,260 open as of 2026-12-12) — updated daily.**
+**14,000+ Japanese national & municipal subsidy programs (14,287 catalogued, 2,494 open as of 2026-12-21) — updated daily.**
 
 Subsidy information in Japan is scattered across the national government (including jGrants) and more than 1,700 municipalities, published as web pages and PDF guideline documents in no common format. This API collects it daily from official sources and normalizes it into one schema with JIS region codes, so you can search programs and pull daily changes instead of scraping hundreds of official sites yourself.
 
 - **Start free (BASIC, 100 requests/month, no card or email):** https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme — instant token issuance
-- **Pre-call intelligence:** 516 recurring program groups tracked, 323 with full Stage 2 coverage (organizer, typical call timing, selection method, preparation items; parent groups excluded to avoid double counting), next-round outlook computable for 185 groups (5 official notices, 86 pattern estimates, 94 rolling); remote MCP exposes all 10 tools
+- **Pre-call intelligence:** 516 recurring program groups tracked, 323 with full Stage 2 coverage (organizer, typical call timing, selection method, preparation items; parent groups excluded to avoid double counting), next-round outlook computable for 185 groups (5 official notices, 86 pattern estimates, 94 rolling); remote MCP exposes all 12 tools
 - **Also on RapidAPI:** https://rapidapi.com/dloffice-data/api/japan-subsidy-data-api
 - **OpenAPI spec:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **Real response samples:** [samples/](./samples/)
 
-> **vs. the official J-Grants MCP server:** Japan's Digital Agency publishes a free official MCP server for jGrants, which you install and run locally and which covers programs listed on jGrants. This API is a remote MCP server (Streamable HTTP, no install) covering 14,243 national and municipal programs, grouped into 516 recurring program groups with next-round outlook (computable for 185 groups) and pre-call preparation items, plus structured digests of 233 guideline documents across 105 programs.
+> **vs. the official J-Grants MCP server:** Japan's Digital Agency publishes a free official MCP server for jGrants, which you install and run locally and which covers programs listed on jGrants. This API is a remote MCP server (Streamable HTTP, no install) covering 14,287 national and municipal programs, grouped into 516 recurring program groups with next-round outlook (computable for 185 groups) and pre-call preparation items, plus structured digests of 233 guideline documents across 105 programs.
 >
 > ```bash
 > claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
@@ -288,11 +288,11 @@ document digests.
 claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
 ```
 
-Remote tools (all 10): `search_subsidies`, `get_subsidy`, `get_company`,
+Remote tools (all 12): `search_subsidies`, `get_subsidy`, `get_company`,
 `get_coverage`, `get_changes`, `list_subsidy_documents`,
 `get_document_digest`, `read_document_content`, `list_program_groups`,
-`get_program_group`, plus 3 prompts and a guidelines resource. Without a
-token, `tools/list` still shows all 10; locked tools return what they
+`get_program_group`, `get_usage`, `get_export_manifest`, plus 3 prompts and a guidelines resource. Without a
+token, `tools/list` still shows all 12; locked tools return what they
 provide plus the free-start link.
 
 **Microsoft Copilot Studio (Custom MCP)** — in your agent, open

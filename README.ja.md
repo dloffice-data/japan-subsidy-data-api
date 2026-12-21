@@ -4,17 +4,17 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dloffice-data/japan-subsidy-data-api)
 
-**日本の国・自治体補助金14,000件超（2026-12-12時点で収録14,243件・公募中2,260件）／毎日更新。**
+**日本の国・自治体補助金14,000件超（2026-12-21時点で収録14,287件・公募中2,494件）／毎日更新。**
 
 日本の補助金情報は、国（jGrantsを含む）と1,700以上の自治体に分散し、WebページやPDFの公募要領として、共通の形式なく公開されています。本APIは公式情報を毎日収集し、JIS地域コード付きの統一スキーマに正規化します。何百もの公式サイトを自力で巡回しなくても、制度の検索と日次の変更取得ができます。
 
 - **無料で開始（BASIC・月100回・カード／メール不要）:** https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme_ja（トークン即時発行）
-- **公募前インテリジェンス:** 反復制度516群を追跡し、うち323群は4要素（実施主体・時期パターン・選考方式・事前準備項目）完備（親群の二重計上を除外）。次回公募の見込みは185群で算出可能（公式予告5・パターン推定86・通年随時94）。遠隔MCPは全10ツールを公開
+- **公募前インテリジェンス:** 反復制度516群を追跡し、うち323群は4要素（実施主体・時期パターン・選考方式・事前準備項目）完備（親群の二重計上を除外）。次回公募の見込みは185群で算出可能（公式予告5・パターン推定86・通年随時94）。遠隔MCPは全12ツールを公開
 - **RapidAPI掲載:** https://rapidapi.com/dloffice-data/api/japan-subsidy-data-api
 - **OpenAPI仕様:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **実レスポンスのサンプル:** [samples/](./samples/)
 
-> **デジタル庁公式JグランツMCPとの違い:** 公式版は無料で、自分のPCにインストールして起動し、対象はJグランツ掲載制度です。本APIは遠隔MCP（Streamable HTTP、インストール不要）で、国・自治体14,243件を収録し、反復制度516群の次回公募見込み（185群で算出可能）と事前準備項目、公募要領105制度・233文書の構造化要点まで返します。
+> **デジタル庁公式JグランツMCPとの違い:** 公式版は無料で、自分のPCにインストールして起動し、対象はJグランツ掲載制度です。本APIは遠隔MCP（Streamable HTTP、インストール不要）で、国・自治体14,287件を収録し、反復制度516群の次回公募見込み（185群で算出可能）と事前準備項目、公募要領105制度・233文書の構造化要点まで返します。
 >
 > ```bash
 > claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
@@ -276,7 +276,7 @@ AIエージェントから直接検索できるよう、読み取り専用のMCP
 claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp
 ```
 
-遠隔ツール（全10件）：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`、`list_subsidy_documents`、`get_document_digest`、`read_document_content`、`list_program_groups`、`get_program_group`＋プロンプト3件＋ガイドラインリソース。トークンなしでも一覧には全10件が出て、認証必須ツールは得られるものと無料開始案内を返します。
+遠隔ツール（全12件）：`search_subsidies`、`get_subsidy`、`get_company`、`get_coverage`、`get_changes`、`list_subsidy_documents`、`get_document_digest`、`read_document_content`、`list_program_groups`、`get_program_group`、`get_usage`、`get_export_manifest`＋プロンプト3件＋ガイドラインリソース。トークンなしでも一覧には全12件が出て、認証必須ツールは得られるものと無料開始案内を返します。
 
 **Microsoft Copilot Studio（Custom MCP）** — エージェントの Tools → Add a tool → Model Context Protocol で、Server URL に `https://subsidy-api.dl-office.workers.dev/mcp`（streamable HTTP）を設定します。認証は API key、Type は Header、ヘッダー名 `Authorization`、値 `Bearer <API token>` です。トークンなしでも、接続確認用のキーなしプレビュー（基本検索とカバレッジ件数、日次20回）が使えます。
 

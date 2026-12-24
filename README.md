@@ -387,6 +387,14 @@ This dataset is mechanically extracted and structured from publicly available pr
 
 **Removal requests:** Rights holders and issuing municipalities may at any time request exclusion of a program or cessation of collection. Contact dL-office at **takk@muse.ai** and the relevant data will be promptly excluded, in principle within 3 business days.
 
+## Glama MCP Server Listing
+
+[![dloffice-data/japan-subsidy-data-api MCP server](https://glama.ai/mcp/servers/dloffice-data/japan-subsidy-data-api/badges/score.svg)](https://glama.ai/mcp/servers/dloffice-data/japan-subsidy-data-api)
+
+View [Japan Subsidy Data API on Glama](https://glama.ai/mcp/servers/dloffice-data/japan-subsidy-data-api) to:
+- Browse the server's 12 tools and check its quality score.
+- Test the server online using MCP Inspector before installing.
+
 ## License
 
 Sample code and the MCP server in this repository are MIT-licensed. API data is provided under the terms above.

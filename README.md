@@ -4,17 +4,17 @@
 
 [![Canopii Trust Score](https://index.canopii.dev/api/badge/io.github.dloffice-data/japan-subsidy-mcp-server)](https://index.canopii.dev/server/io.github.dloffice-data/japan-subsidy-mcp-server) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dloffice-data/japan-subsidy-data-api)
 
-**14,000+ Japanese national & municipal subsidy programs (14,287 catalogued, 2,494 open as of 2026-12-21) — updated daily.**
+**14,164 Japanese national & municipal subsidy programs — 2,043 currently open — updated daily.**
 
 Subsidy information in Japan is scattered across the national government (including jGrants) and more than 1,700 municipalities, published as web pages and PDF guideline documents in no common format. This API collects it daily from official sources and normalizes it into one schema with JIS region codes, so you can search programs and pull daily changes instead of scraping hundreds of official sites yourself.
 
 - **Start free (BASIC, 100 requests/month, no card or email):** https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme — instant token issuance
-- **Pre-call intelligence:** 516 recurring program groups tracked, 323 with full Stage 2 coverage (organizer, typical call timing, selection method, preparation items; parent groups excluded to avoid double counting), next-round outlook computable for 185 groups (5 official notices, 86 pattern estimates, 94 rolling); remote MCP exposes all 12 tools
+- **Pre-call intelligence:** 943 recurring program groups tracked, 407 with all four pre-call elements verified (organizer, timing pattern, selection method, preparation items), and 442 with computable next-round outlooks (12 official notices, 292 pattern estimates, 138 rolling); remote MCP exposes all 12 tools
 - **Also on RapidAPI:** https://rapidapi.com/dloffice-data/api/japan-subsidy-data-api
 - **OpenAPI spec:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **Real response samples:** [samples/](./samples/)
 
-> **vs. the official J-Grants MCP server:** Japan's Digital Agency publishes a free official MCP server for jGrants, which you install and run locally and which covers programs listed on jGrants. This API is a remote MCP server (Streamable HTTP, no install) covering 14,287 national and municipal programs, grouped into 516 recurring program groups with next-round outlook (computable for 185 groups) and pre-call preparation items, plus structured digests of 233 guideline documents across 105 programs.
+> **vs. the official J-Grants MCP server:** Japan's Digital Agency publishes a free official MCP server for jGrants, which you install and run locally and which covers programs listed on jGrants. This API is a remote MCP server (Streamable HTTP, no install) covering 14,164 national and municipal programs, grouped into 943 recurring program groups with next-round outlook (computable for 442 groups) and pre-call preparation items, plus structured digests of 233 guideline documents across 105 programs.
 >
 > ```bash
 > claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp

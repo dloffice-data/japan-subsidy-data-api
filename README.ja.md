@@ -4,17 +4,17 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dloffice-data/japan-subsidy-data-api)
 
-**日本の国・自治体補助金14,000件超（2026-12-21時点で収録14,287件・公募中2,494件）／毎日更新。**
+**日本の国・自治体補助金14,164件／公募中2,043件／毎日更新。**
 
 日本の補助金情報は、国（jGrantsを含む）と1,700以上の自治体に分散し、WebページやPDFの公募要領として、共通の形式なく公開されています。本APIは公式情報を毎日収集し、JIS地域コード付きの統一スキーマに正規化します。何百もの公式サイトを自力で巡回しなくても、制度の検索と日次の変更取得ができます。
 
 - **無料で開始（BASIC・月100回・カード／メール不要）:** https://subsidy-api.dl-office.workers.dev/go/free?src=github_readme_ja（トークン即時発行）
-- **公募前インテリジェンス:** 反復制度516群を追跡し、うち323群は4要素（実施主体・時期パターン・選考方式・事前準備項目）完備（親群の二重計上を除外）。次回公募の見込みは185群で算出可能（公式予告5・パターン推定86・通年随時94）。遠隔MCPは全12ツールを公開
+- **公募前インテリジェンス:** 反復制度943群を追跡し、うち407群は4要素（実施主体・時期パターン・選考方式・事前準備項目）がそろい、442群で次回公募の見込みが算出可能（公式予告12群・パターン推定292群・通年随時138群）。遠隔MCPは全12ツールを公開
 - **RapidAPI掲載:** https://rapidapi.com/dloffice-data/api/japan-subsidy-data-api
 - **OpenAPI仕様:** [openapi.yaml](./openapi.yaml) / [openapi.json](./openapi.json)
 - **実レスポンスのサンプル:** [samples/](./samples/)
 
-> **デジタル庁公式JグランツMCPとの違い:** 公式版は無料で、自分のPCにインストールして起動し、対象はJグランツ掲載制度です。本APIは遠隔MCP（Streamable HTTP、インストール不要）で、国・自治体14,287件を収録し、反復制度516群の次回公募見込み（185群で算出可能）と事前準備項目、公募要領105制度・233文書の構造化要点まで返します。
+> **デジタル庁公式JグランツMCPとの違い:** 公式版は無料で、自分のPCにインストールして起動し、対象はJグランツ掲載制度です。本APIは遠隔MCP（Streamable HTTP、インストール不要）で、国・自治体14,164件を収録し、反復制度943群の次回公募見込み（442群で算出可能）と事前準備項目、公募要領105制度・233文書の構造化要点まで返します。
 >
 > ```bash
 > claude mcp add --transport http japan-subsidy https://subsidy-api.dl-office.workers.dev/mcp

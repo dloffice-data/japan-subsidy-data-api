@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "Primary-source verified Japanese subsidies (14,533 programs, 956 groups) via 12 read-only MCP tools.",
+  "description": "Primary-source verified Japanese subsidies (14,073 programs, 956 groups) via 12 read-only MCP tools.",
   "name": "io.github.dloffice-data/japan-subsidy-mcp-server",
   "packages": [
     {

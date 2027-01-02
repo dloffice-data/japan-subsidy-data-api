@@ -3,7 +3,7 @@
     "japan-subsidy-mcp-server": "index.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.22.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.7"
   },
   "description": "MCP server (stdio) for the Japan Subsidy Data API — a local client connecting to the remote MCP server (12 read-only tools) and REST API: primary-source verified Japanese national and municipal subsidies (14,073 catalog programs, 956 recurring program groups with pre-call outlooks and preparation checklists; live counts via get_coverage). This package exposes a 7-tool subset over stdio. Free BASIC token (100 req/mo, no card/email): https://subsidy-api.dl-office.workers.dev/go/free?src=npm",
